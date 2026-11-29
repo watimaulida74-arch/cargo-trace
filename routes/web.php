@@ -10,7 +10,7 @@ use App\Http\Controllers\ExternalApiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('dashboard');
+    return redirect()->route('login');
 });
 
 // Authentication Routes

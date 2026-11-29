@@ -37,413 +37,550 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Top Role & Scenario Simulator Switcher Bar -->
-    <div class="bg-navy-900 text-white text-xs py-2 px-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
-        <!-- Role Switcher -->
-        <div class="flex items-center gap-2">
-            <span class="text-slate-400 font-semibold flex items-center gap-1.5">
-                <i class="fa-solid fa-user-shield text-sky-400"></i> Active Role:
-            </span>
-            <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
-                <button onclick="setRole('admin')" id="role-admin" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-rose-600 text-white">
-                    <i class="fa-solid fa-shield-halved mr-1"></i> Admin
-                </button>
-                <button onclick="setRole('operator')" id="role-operator" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
-                    <i class="fa-solid fa-headset mr-1"></i> Operator
-                </button>
-                <button onclick="setRole('customer')" id="role-customer" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
-                    <i class="fa-solid fa-building mr-1"></i> Customer
-                </button>
+    <!-- ========================================== -->
+    <!-- 1. LOGIN SCREEN (SHOWN FIRST ON OPEN)     -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col items-center justify-center p-4">
+        
+        <!-- Header Brand -->
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-sky-600 flex items-center justify-center text-white text-2xl mx-auto mb-3 shadow-lg shadow-sky-600/30">
+                <i class="fa-solid fa-ship"></i>
             </div>
+            <h1 class="text-3xl font-black text-white tracking-tight flex items-center justify-center gap-2">
+                CargoTrace
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio</span>
+            </h1>
+            <p class="text-xs text-slate-400 font-mono tracking-wider mt-1">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</p>
         </div>
 
-        <!-- Group Scenario Preset Selector (Slide 23) -->
-        <div class="flex items-center gap-2">
-            <span class="text-slate-400 font-semibold flex items-center gap-1">
-                <i class="fa-solid fa-sliders text-amber-400"></i> Group Scenario:
-            </span>
-            <select id="scenarioSelector" onchange="changeScenario(this.value)" class="bg-slate-800 text-sky-300 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none">
-                <option value="GROUP_A" selected>Group A (SE Asia &rarr; Europe | 12h Threshold | Customs Hold)</option>
-                <option value="GROUP_B">Group B (Asia &rarr; N. America | 18h Threshold | Weather Delay)</option>
-                <option value="GROUP_C">Group C (SE Asia &rarr; Australia | 24h Threshold | Doc Issue)</option>
-            </select>
+        <!-- Login Card -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-6 md:p-8 max-w-lg w-full space-y-6">
+            
+            <div>
+                <h2 class="text-lg font-black text-slate-900 tracking-tight">Pilih Akun Demo untuk Masuk</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Sesuai brief Slide 5, sistem menerapkan Role-Based Access Control (RBAC). Klik salah satu akun demo di bawah untuk langsung mencoba:</p>
+            </div>
+
+            <!-- 1-Click Demo Accounts Cards (Slide 5) -->
+            <div class="space-y-2.5">
+                <!-- Admin Card -->
+                <button type="button" onclick="loginAsDemo('admin')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50/50 transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-base group-hover:bg-rose-600 group-hover:text-white transition">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                Chief Operations Admin
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-rose-100 text-rose-800 font-bold uppercase">ADMIN</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">admin@cargotrace.com</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Akses penuh: kelola carrier, audit log, dan soft-delete</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-rose-600 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- Operator Card -->
+                <button type="button" onclick="loginAsDemo('operator')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base group-hover:bg-amber-600 group-hover:text-white transition">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                Budi Santoso (Logistics Dispatcher)
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-bold uppercase">OPERATOR</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">operator@cargotrace.com</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Buat shipment, tambah checkpoint tracking &amp; kelola exception</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- Customer Card -->
+                <button type="button" onclick="loginAsDemo('customer')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base group-hover:bg-emerald-600 group-hover:text-white transition">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                PT Nusantara Tech Logistics
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold uppercase">CUSTOMER</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">customer1@cargotrace.com</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Hanya melihat shipment miliknya, peta rute, dan ETA timeline</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="relative flex py-1 items-center">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-3 text-slate-400 text-[10px] uppercase font-bold tracking-wider">Atau Masuk Manual</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <!-- Manual Form -->
+            <form id="manualLoginForm" onsubmit="handleManualLogin(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input type="email" id="loginEmail" required value="admin@cargotrace.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="loginPassword" required value="password123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
+                </div>
+
+                <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]">
+                    Email atau password salah! Gunakan password: <strong>password123</strong>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform
+                </button>
+            </form>
+
+            <div class="text-center text-[10px] text-slate-400">
+                UAS Web Programming 2 &bull; Deterministic ETA &bull; Leaflet Map &bull; REST API
+            </div>
         </div>
     </div>
 
-    <!-- Header Navbar -->
-    <header class="bg-navy-800 text-white border-b border-slate-700/80 px-4 lg:px-8 py-3.5 shadow-sm">
-        <div class="flex items-center justify-between max-w-7xl mx-auto">
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN APPLICATION (SHOWN AFTER LOGIN)   -->
+    <!-- ========================================== -->
+    <div id="appRoot" class="hidden flex-col flex-1">
+
+        <!-- Top Header User Info & Scenario Simulator Bar -->
+        <div class="bg-navy-900 text-white text-xs py-2 px-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
+            
+            <!-- Logged-in User Profile & Switcher -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white shadow-md">
-                    <i class="fa-solid fa-ship text-xl"></i>
-                </div>
-                <div>
-                    <div class="font-extrabold text-xl tracking-tight flex items-center gap-2">
-                        CargoTrace <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio Demo</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 font-mono tracking-wider">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</div>
-                </div>
-            </div>
-
-            <!-- View Tabs -->
-            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-chart-pie"></i> Dashboard
-                </button>
-                <button onclick="switchTab('shipments')" id="tab-shipments" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-boxes-stacked"></i> Shipments
-                </button>
-                <button onclick="switchTab('map-view')" id="tab-map-view" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-map-location-dot"></i> Live Map
-                </button>
-                <button onclick="switchTab('exceptions')" id="tab-exceptions" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Exceptions
-                </button>
-                <button onclick="switchTab('api-explorer')" id="tab-api-explorer" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-terminal text-emerald-400"></i> REST API
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 space-y-6">
-
-        <!-- Banner Alert: Role & Scenario Info -->
-        <div id="roleAlert" class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-3">
-                <div id="roleIconBox" class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div>
-                    <span class="text-slate-400">Current Context:</span>
-                    <strong id="roleNameText" class="text-slate-800 text-sm block">System Administrator (Full Oversight &amp; Audit)</strong>
-                </div>
-            </div>
-            <div id="roleDescText" class="text-slate-500 max-w-md">
-                Admin can configure carriers &amp; locations, execute soft-deletes, resolve critical exceptions, and inspect the immutable audit log.
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- TAB 1: DASHBOARD VIEW -->
-        <!-- ========================================== -->
-        <div id="view-dashboard" class="space-y-6">
-            <!-- 5 KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Total Shipments</span>
-                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
-                            <i class="fa-solid fa-boxes-packing"></i>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-slate-800" id="stat-total">5</div>
-                    <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-database text-emerald-500"></i> Live Database Record
-                    </div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">In Transit</span>
-                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
-                            <i class="fa-solid fa-ship"></i>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-blue-600" id="stat-intransit">2</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Active transit legs</div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Delivered</span>
-                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
-                            <i class="fa-solid fa-circle-check"></i>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-emerald-600" id="stat-delivered">1</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Terminal successful arrival</div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Delayed</span>
-                        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
-                            <i class="fa-solid fa-clock-rotate-left"></i>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-rose-600" id="stat-delayed">3</div>
-                    <div class="text-[11px] text-rose-500 font-semibold mt-1">
-                        Delay Rate: <span id="stat-delay-rate">60%</span>
-                    </div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between text-slate-400 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider">Open Exceptions</span>
-                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-amber-600" id="stat-exceptions">2</div>
-                    <div class="text-[11px] text-amber-600 font-semibold mt-1">
-                        Incident Rate: <span id="stat-ex-rate">40%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-sky-600"></i> Shipments by Lifecycle Status
-                        </h2>
-                        <span class="text-[11px] text-slate-400">Validated State Flow</span>
-                    </div>
-                    <div class="h-64 flex items-center justify-center">
-                        <canvas id="dashboardStatusChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-column text-sky-600"></i> Carrier Distribution Volume
-                        </h2>
-                        <span class="text-[11px] text-slate-400">Real-time Volume Split</span>
-                    </div>
-                    <div class="h-64 flex items-center justify-center">
-                        <canvas id="dashboardCarrierChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Deterministic Delay Rule Tester Card (Slide 8 & 19) -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-calculator text-amber-500"></i> Interactive Delay Rule &amp; Severity Tester
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Test the deterministic business logic engine in real time with scenario thresholds</p>
-                    </div>
-                    <span class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold" id="badge-threshold-active">
-                        Current Medium Threshold: 12.0h
+                <div class="flex items-center gap-2">
+                    <span id="navRoleIcon" class="w-6 h-6 rounded-md bg-rose-600 text-white flex items-center justify-center text-xs font-bold">
+                        <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                    </span>
+                    <span class="text-slate-300 font-semibold" id="navUserName">Chief Operations Admin</span>
+                    <span id="navRoleBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30 uppercase">
+                        ADMIN
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs items-end">
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Contractual Expected Arrival</label>
-                        <input type="datetime-local" id="calc-expected" value="2026-12-05T10:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Estimated Arrival (ETA)</label>
-                        <input type="datetime-local" id="calc-estimated" value="2026-12-06T00:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    </div>
-                    <div>
-                        <button type="button" onclick="runDelayCalculator()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-play"></i> Evaluate Rule
-                        </button>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" id="calc-result">
-                        <div class="font-bold text-slate-800">Result: <span class="text-rose-600">+14.0h (MEDIUM)</span></div>
-                        <div class="text-[10px] text-slate-500">Triggered: ETA &gt; Expected</div>
-                    </div>
+                <!-- Quick Switch Role Pills -->
+                <div class="hidden md:inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700 text-[10px]">
+                    <button onclick="setRole('admin')" id="role-admin" class="px-2 py-0.5 rounded font-bold transition bg-rose-600 text-white">
+                        Admin
+                    </button>
+                    <button onclick="setRole('operator')" id="role-operator" class="px-2 py-0.5 rounded font-bold transition text-slate-300 hover:text-white">
+                        Operator
+                    </button>
+                    <button onclick="setRole('customer')" id="role-customer" class="px-2 py-0.5 rounded font-bold transition text-slate-300 hover:text-white">
+                        Customer
+                    </button>
                 </div>
             </div>
-        </div>
 
-        <!-- ========================================== -->
-        <!-- TAB 2: SHIPMENTS DIRECTORY VIEW -->
-        <!-- ========================================== -->
-        <div id="view-shipments" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Shipments Directory &amp; Lifecycle</h2>
-                    <p class="text-xs text-slate-500 mt-1">Validated status transitions, container specifications, and waypoints</p>
-                </div>
-                <button onclick="openNewShipmentModal()" id="btn-create-shipment" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
-                    <i class="fa-solid fa-plus"></i> New Shipment
-                </button>
-            </div>
-
-            <!-- Filter Controls -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
-                <input type="text" id="shipmentSearchInput" onkeyup="renderShipmentsTable()" placeholder="Search by number or commodity..."
-                    class="px-3.5 py-2 rounded-xl border border-slate-300 w-64 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-
-                <select id="statusFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
-                    <option value="">All Statuses</option>
-                    <option value="CREATED">CREATED</option>
-                    <option value="BOOKED">BOOKED</option>
-                    <option value="PICKED_UP">PICKED_UP</option>
-                    <option value="IN_TRANSIT">IN_TRANSIT</option>
-                    <option value="DELIVERED">DELIVERED</option>
-                    <option value="EXCEPTION">EXCEPTION</option>
-                </select>
-
-                <select id="delayFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
-                    <option value="">All Schedules</option>
-                    <option value="delayed">Delayed Only</option>
-                    <option value="ontime">On-Time Only</option>
-                </select>
-            </div>
-
-            <!-- Shipments Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="py-3 px-4">Shipment No.</th>
-                                <th class="py-3 px-4">Customer</th>
-                                <th class="py-3 px-4">Route</th>
-                                <th class="py-3 px-4">Carrier</th>
-                                <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4">Schedule / Delay</th>
-                                <th class="py-3 px-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="shipmentsTableBody" class="divide-y divide-slate-100">
-                            <!-- Injected dynamically by JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- TAB 3: LIVE MAP & DETAILS VIEW -->
-        <!-- ========================================== -->
-        <div id="view-map-view" class="hidden space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Geographic Map &amp; Tracking Timeline</h2>
-                    <p class="text-xs text-slate-500 mt-1">OpenStreetMap + Leaflet.js with real-time waypoint plotting and weather telemetry</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-xs font-bold text-slate-600">Select Shipment:</label>
-                    <select id="mapShipmentSelector" onchange="selectShipmentForMap(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-bold">
-                        <!-- Populated dynamically -->
+            <!-- Group Scenario Selector & Logout Button -->
+            <div class="flex items-center gap-3">
+                <!-- Group Scenario Preset Selector (Slide 23) -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400 font-semibold hidden sm:inline">
+                        <i class="fa-solid fa-sliders text-amber-400"></i> Scenario:
+                    </span>
+                    <select id="scenarioSelector" onchange="changeScenario(this.value)" class="bg-slate-800 text-sky-300 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none">
+                        <option value="GROUP_A" selected>Group A (SE Asia &rarr; Europe | 12h | Customs Hold)</option>
+                        <option value="GROUP_B">Group B (Asia &rarr; N. America | 18h | Weather Delay)</option>
+                        <option value="GROUP_C">Group C (SE Asia &rarr; Australia | 24h | Doc Issue)</option>
                     </select>
                 </div>
-            </div>
 
-            <!-- Map & Weather Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <div id="demoMap" class="w-full h-96 rounded-xl border border-slate-200"></div>
+                <!-- Logout Button -->
+                <button type="button" onclick="handleLogout()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-700" title="Keluar dan ganti akun">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Header Navbar with Tabs -->
+        <header class="bg-navy-800 text-white border-b border-slate-700/80 px-4 lg:px-8 py-3.5 shadow-sm">
+            <div class="flex items-center justify-between max-w-7xl mx-auto flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-ship text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-xl tracking-tight flex items-center gap-2">
+                            CargoTrace <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 font-mono tracking-wider">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</div>
+                    </div>
                 </div>
 
-                <div class="space-y-4">
-                    <!-- Weather Widget (Slide 9) -->
-                    <div class="bg-gradient-to-br from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-sm border border-slate-800">
-                        <div class="flex items-center justify-between text-xs text-sky-300 font-bold uppercase mb-2">
-                            <span><i class="fa-solid fa-cloud-sun mr-1"></i> Destination Weather</span>
-                            <span class="text-[9px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Open-Meteo API</span>
+                <!-- Navigation Tabs -->
+                <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('shipments')" id="tab-shipments" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-boxes-stacked"></i> Shipments
+                    </button>
+                    <button onclick="switchTab('map-view')" id="tab-map-view" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-location-dot"></i> Live Map
+                    </button>
+                    <button onclick="switchTab('exceptions')" id="tab-exceptions" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Exceptions
+                    </button>
+                    <button onclick="switchTab('api-explorer')" id="tab-api-explorer" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-terminal text-emerald-400"></i> REST API
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Canvas -->
+        <main class="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 space-y-6">
+
+            <!-- Banner Alert: Role & Scenario Info -->
+            <div id="roleAlert" class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3">
+                    <div id="roleIconBox" class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <span class="text-slate-400">Role Terpilih:</span>
+                        <strong id="roleNameText" class="text-slate-800 text-sm block">System Administrator (Full Oversight &amp; Audit)</strong>
+                    </div>
+                </div>
+                <div id="roleDescText" class="text-slate-500 max-w-md">
+                    Admin memiliki otorisasi penuh: kelola user, konfigurasi carrier &amp; lokasi, audit log, dan soft-delete data.
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: DASHBOARD VIEW -->
+            <!-- ========================================== -->
+            <div id="view-dashboard" class="space-y-6">
+                <!-- 5 KPI Cards (Slide 10) -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider">Total Shipments</span>
+                            <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
+                                <i class="fa-solid fa-boxes-packing"></i>
+                            </div>
                         </div>
-                        <div class="text-3xl font-black" id="mapWeatherTemp">21.5°C</div>
-                        <div class="text-xs text-slate-300" id="mapWeatherCondition">Mainly Clear Maritime Breeze</div>
-                        <div class="text-[10px] text-slate-400 mt-1" id="mapWeatherCity">Port of Rotterdam (Netherlands)</div>
+                        <div class="text-3xl font-black text-slate-800" id="stat-total">5</div>
+                        <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-database text-emerald-500"></i> Live Database Record
+                        </div>
                     </div>
 
-                    <!-- Selected Shipment Specs -->
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs" id="mapShipmentSpecs">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider">In Transit</span>
+                            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+                                <i class="fa-solid fa-ship"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-blue-600" id="stat-intransit">2</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Active transit legs</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider">Delivered</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-emerald-600" id="stat-delivered">1</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Terminal arrival</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider">Delayed</span>
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-rose-600" id="stat-delayed">3</div>
+                        <div class="text-[11px] text-rose-500 font-semibold mt-1">
+                            Delay Rate: <span id="stat-delay-rate">60%</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider">Open Exceptions</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-amber-600" id="stat-exceptions">2</div>
+                        <div class="text-[11px] text-amber-600 font-semibold mt-1">
+                            Incident Rate: <span id="stat-ex-rate">40%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid (Status & Carrier) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-sky-600"></i> Shipments by Lifecycle Status
+                            </h2>
+                            <span class="text-[11px] text-slate-400">Validated State Flow</span>
+                        </div>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="dashboardStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-column text-sky-600"></i> Carrier Distribution Volume
+                            </h2>
+                            <span class="text-[11px] text-slate-400">Volume Split</span>
+                        </div>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="dashboardCarrierChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deterministic Delay Rule Tester Card (Slide 8 & 19) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-amber-500"></i> Interactive Delay Rule &amp; Severity Tester
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Evaluasi rumus matematis keterlambatan secara transparan dan deterministik</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold" id="badge-threshold-active">
+                            Active Medium Threshold: 12.0h
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs items-end">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Contractual Expected Arrival</label>
+                            <input type="datetime-local" id="calc-expected" value="2026-12-05T10:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Estimated Arrival (ETA)</label>
+                            <input type="datetime-local" id="calc-estimated" value="2026-12-06T00:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <button type="button" onclick="runDelayCalculator()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> Evaluate Rule
+                            </button>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" id="calc-result">
+                            <div class="font-bold text-slate-800">Result: <span class="text-rose-600">+14.0h (MEDIUM)</span></div>
+                            <div class="text-[10px] text-slate-500">Triggered: ETA &gt; Expected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: SHIPMENTS DIRECTORY VIEW -->
+            <!-- ========================================== -->
+            <div id="view-shipments" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Shipments Directory &amp; Lifecycle</h2>
+                        <p class="text-xs text-slate-500 mt-1">Server-side filtering, lifecycle transitions, and cargo manifests</p>
+                    </div>
+                    <button onclick="openNewShipmentModal()" id="btn-create-shipment" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> New Shipment
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+                    <input type="text" id="shipmentSearchInput" onkeyup="renderShipmentsTable()" placeholder="Search by number or commodity..."
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 w-64 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+
+                    <select id="statusFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="">All Statuses</option>
+                        <option value="CREATED">CREATED</option>
+                        <option value="BOOKED">BOOKED</option>
+                        <option value="PICKED_UP">PICKED_UP</option>
+                        <option value="IN_TRANSIT">IN_TRANSIT</option>
+                        <option value="DELIVERED">DELIVERED</option>
+                        <option value="EXCEPTION">EXCEPTION</option>
+                    </select>
+
+                    <select id="delayFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="">All Schedules</option>
+                        <option value="delayed">Delayed Only</option>
+                        <option value="ontime">On-Time Only</option>
+                    </select>
+                </div>
+
+                <!-- Shipments Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Shipment No.</th>
+                                    <th class="py-3 px-4">Customer</th>
+                                    <th class="py-3 px-4">Route</th>
+                                    <th class="py-3 px-4">Carrier</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Schedule / Delay</th>
+                                    <th class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shipmentsTableBody" class="divide-y divide-slate-100">
+                                <!-- Injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: LIVE MAP & DETAILS VIEW -->
+            <!-- ========================================== -->
+            <div id="view-map-view" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Geographic Map &amp; Tracking Timeline</h2>
+                        <p class="text-xs text-slate-500 mt-1">OpenStreetMap + Leaflet.js with live waypoint plotting &amp; weather</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-600">Select Shipment:</label>
+                        <select id="mapShipmentSelector" onchange="selectShipmentForMap(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-bold">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div id="demoMap" class="w-full h-96 rounded-xl border border-slate-200"></div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Weather Widget (Slide 9) -->
+                        <div class="bg-gradient-to-br from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-sm border border-slate-800">
+                            <div class="flex items-center justify-between text-xs text-sky-300 font-bold uppercase mb-2">
+                                <span><i class="fa-solid fa-cloud-sun mr-1"></i> Destination Weather</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Open-Meteo API</span>
+                            </div>
+                            <div class="text-3xl font-black" id="mapWeatherTemp">21.5°C</div>
+                            <div class="text-xs text-slate-300" id="mapWeatherCondition">Mainly Clear Maritime Breeze</div>
+                            <div class="text-[10px] text-slate-400 mt-1" id="mapWeatherCity">Port of Rotterdam (Netherlands)</div>
+                        </div>
+
+                        <!-- Selected Shipment Specs -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs" id="mapShipmentSpecs">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chronological Timeline (Slide 7) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-timeline text-sky-600"></i> Checkpoint History Timeline
+                        </h3>
+                        <button onclick="openAddEventModal()" id="btn-add-checkpoint" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot"></i> Add Checkpoint
+                        </button>
+                    </div>
+                    <div id="timelineContainer" class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
                         <!-- Injected by JS -->
                     </div>
                 </div>
             </div>
 
-            <!-- Chronological Timeline for Selected Shipment (Slide 7) -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-timeline text-sky-600"></i> Checkpoint History Timeline
-                    </h3>
-                    <button onclick="openAddEventModal()" id="btn-add-checkpoint" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-location-dot"></i> Add Checkpoint
-                    </button>
-                </div>
-                <div id="timelineContainer" class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-                    <!-- Injected by JS -->
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- TAB 4: EXCEPTIONS VIEW -->
-        <!-- ========================================== -->
-        <div id="view-exceptions" class="hidden space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Exceptions &amp; Disruptions Hub</h2>
-                    <p class="text-xs text-slate-500 mt-1">Lifecycle: OPEN &rarr; INVESTIGATING &rarr; RESOLVED with resolution logging</p>
-                </div>
-                <button onclick="openReportExceptionModal()" id="btn-report-exception" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Flag Incident
-                </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="exceptionsGrid">
-                <!-- Injected dynamically -->
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- TAB 5: REST API EXPLORER -->
-        <!-- ========================================== -->
-        <div id="view-api-explorer" class="hidden space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">REST API Interactive Sandbox</h2>
-                    <p class="text-xs text-slate-500 mt-1">Live endpoint simulation conforming to Slide 12 &amp; 13 specifications (Sanctum Tokens, JSON responses)</p>
-                </div>
-                <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
-                    Contract Verified: 200 / 201 / 401 / 403 / 404 / 422
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Endpoint Chooser -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="text-xs font-bold uppercase text-slate-600 mb-2">Select Endpoint to Test:</div>
-                    <button onclick="testApiEndpoint('GET_SHIPMENTS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments
-                    </button>
-                    <button onclick="testApiEndpoint('GET_SINGLE_SHIPMENT')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1
-                    </button>
-                    <button onclick="testApiEndpoint('GET_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1/tracking
-                    </button>
-                    <button onclick="testApiEndpoint('POST_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">POST</span> /api/shipments/1/tracking
-                    </button>
-                    <button onclick="testApiEndpoint('GET_CARRIERS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/carriers
-                    </button>
-                    <button onclick="testApiEndpoint('GET_WEATHER')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/weather?lat=51.95&amp;lng=4.14
-                    </button>
-                </div>
-
-                <!-- API Response Output -->
-                <div class="lg:col-span-2 bg-navy-900 rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col">
-                    <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-3">
-                        <span id="apiMethodEndpoint" class="font-mono text-sky-300 font-bold">GET /api/shipments</span>
-                        <span id="apiStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">200 OK</span>
+            <!-- ========================================== -->
+            <!-- TAB 4: EXCEPTIONS VIEW -->
+            <!-- ========================================== -->
+            <div id="view-exceptions" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Exceptions &amp; Disruptions Hub</h2>
+                        <p class="text-xs text-slate-500 mt-1">Lifecycle: OPEN &rarr; INVESTIGATING &rarr; RESOLVED with resolution logging</p>
                     </div>
-                    <pre id="apiJsonOutput" class="flex-1 font-mono text-xs text-emerald-400 bg-black/40 p-4 rounded-xl overflow-x-auto max-h-[420px]">
-Click an endpoint on the left to inspect the live response...
-                    </pre>
+                    <button onclick="openReportExceptionModal()" id="btn-report-exception" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Flag Incident
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="exceptionsGrid">
+                    <!-- Injected dynamically -->
                 </div>
             </div>
-        </div>
 
-    </main>
+            <!-- ========================================== -->
+            <!-- TAB 5: REST API EXPLORER -->
+            <!-- ========================================== -->
+            <div id="view-api-explorer" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">REST API Interactive Sandbox</h2>
+                        <p class="text-xs text-slate-500 mt-1">Slide 12 &amp; 13 endpoints simulation (Sanctum Tokens, JSON responses)</p>
+                    </div>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                        Contract Verified: 200 / 201 / 401 / 403 / 404 / 422
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="text-xs font-bold uppercase text-slate-600 mb-2">Select Endpoint to Test:</div>
+                        <button onclick="testApiEndpoint('GET_SHIPMENTS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments
+                        </button>
+                        <button onclick="testApiEndpoint('GET_SINGLE_SHIPMENT')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1
+                        </button>
+                        <button onclick="testApiEndpoint('GET_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1/tracking
+                        </button>
+                        <button onclick="testApiEndpoint('POST_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">POST</span> /api/shipments/1/tracking
+                        </button>
+                        <button onclick="testApiEndpoint('GET_CARRIERS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/carriers
+                        </button>
+                        <button onclick="testApiEndpoint('GET_WEATHER')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/weather?lat=51.95&amp;lng=4.14
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-navy-900 rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col">
+                        <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-3">
+                            <span id="apiMethodEndpoint" class="font-mono text-sky-300 font-bold">GET /api/shipments</span>
+                            <span id="apiStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">200 OK</span>
+                        </div>
+                        <pre id="apiJsonOutput" class="flex-1 font-mono text-xs text-emerald-400 bg-black/40 p-4 rounded-xl overflow-x-auto max-h-[420px]">
+Click an endpoint on the left to inspect the live response...
+                        </pre>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
 
     <!-- Modals for Interactive Demo -->
     <!-- Modal 1: Add Tracking Event -->
@@ -516,11 +653,44 @@ Click an endpoint on the left to inspect the live response...
         </div>
     </div>
 
-    <!-- Interactive Data Store & Application Logic -->
+    <!-- Application Script Logic -->
     <script>
-        // Core in-memory database mirroring Laravel Eloquent models & seeders
         let currentRole = 'admin';
         let currentScenario = 'GROUP_A';
+        let isLoggedIn = false;
+
+        const demoUsers = {
+            'admin': {
+                name: 'Chief Operations Admin',
+                email: 'admin@cargotrace.com',
+                role: 'admin',
+                badgeText: 'ADMIN',
+                badgeBg: 'bg-rose-600',
+                badgePill: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
+                icon: 'fa-shield-halved',
+                desc: 'Admin memiliki otorisasi penuh: kelola user, konfigurasi carrier & lokasi, audit log, dan soft-delete data.'
+            },
+            'operator': {
+                name: 'Budi Santoso (Logistics Dispatcher)',
+                email: 'operator@cargotrace.com',
+                role: 'operator',
+                badgeText: 'OPERATOR',
+                badgeBg: 'bg-amber-600',
+                badgePill: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
+                icon: 'fa-headset',
+                desc: 'Operator mengelola pengiriman aktif, menambah tracking checkpoint dan koordinat, serta mencatat laporan exception.'
+            },
+            'customer': {
+                name: 'PT Nusantara Tech Logistics',
+                email: 'customer1@cargotrace.com',
+                role: 'customer',
+                badgeText: 'CUSTOMER',
+                badgeBg: 'bg-emerald-600',
+                badgePill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+                icon: 'fa-building',
+                desc: 'Customer memiliki akses terisolasi hanya pada pengiriman miliknya, peta rute, dan ETA tracking.'
+            }
+        };
 
         const scenarios = {
             'GROUP_A': { name: 'Group A (Southeast Asia -> Europe)', threshold: 12.0, primaryEx: 'CUSTOMS_HOLD' },
@@ -712,82 +882,121 @@ Click an endpoint on the left to inspect the live response...
         let leafletMap = null;
         let mapLayerGroup = null;
         let selectedShipmentId = 1;
-
-        // Status Chart & Carrier Chart instances
         let statusChartInst = null;
         let carrierChartInst = null;
 
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', function () {
-            initCharts();
-            renderShipmentsTable();
-            populateMapShipmentOptions();
-            renderExceptions();
-            initLeafletMap();
-            updateRoleUI();
-        });
-
-        // Role Switcher Logic
-        function setRole(role) {
-            currentRole = role;
-            ['admin', 'operator', 'customer'].forEach(r => {
-                const btn = document.getElementById(`role-${r}`);
-                if (r === role) {
-                    btn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-sky-600 text-white shadow";
-                } else {
-                    btn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
-                }
-            });
-
-            updateRoleUI();
-            renderShipmentsTable();
-            renderExceptions();
-            populateMapShipmentOptions();
+        // Login Handlers
+        function loginAsDemo(roleKey) {
+            currentRole = roleKey;
+            performLogin();
         }
 
-        function updateRoleUI() {
-            const nameEl = document.getElementById('roleNameText');
-            const descEl = document.getElementById('roleDescText');
-            const iconBox = document.getElementById('roleIconBox');
+        function handleManualLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const pwd = document.getElementById('loginPassword').value.trim();
+            const errBox = document.getElementById('loginErrorMsg');
 
+            if (pwd !== 'password123') {
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+
+            if (email.includes('admin')) currentRole = 'admin';
+            else if (email.includes('operator')) currentRole = 'operator';
+            else currentRole = 'customer';
+
+            performLogin();
+        }
+
+        function performLogin() {
+            isLoggedIn = true;
+            document.getElementById('loginScreen').classList.add('hidden');
+            const app = document.getElementById('appRoot');
+            app.classList.remove('hidden');
+            app.classList.add('flex');
+
+            setRole(currentRole);
+
+            if (!statusChartInst) {
+                initCharts();
+            }
+            if (!leafletMap) {
+                initLeafletMap();
+            } else {
+                setTimeout(() => { leafletMap.invalidateSize(); renderMapForShipment(); }, 150);
+            }
+        }
+
+        function handleLogout() {
+            isLoggedIn = false;
+            document.getElementById('appRoot').classList.add('hidden');
+            document.getElementById('appRoot').classList.remove('flex');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // Role Management inside Application
+        function setRole(role) {
+            currentRole = role;
+            const u = demoUsers[role] || demoUsers['admin'];
+
+            // Update Top Bar
+            document.getElementById('navUserName').textContent = u.name;
+            const badge = document.getElementById('navRoleBadge');
+            badge.textContent = u.badgeText;
+            badge.className = `px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${u.badgePill}`;
+
+            const iconSpan = document.getElementById('navRoleIcon');
+            iconSpan.className = `w-6 h-6 rounded-md text-white flex items-center justify-center text-xs font-bold ${u.badgeBg}`;
+            iconSpan.innerHTML = `<i class="fa-solid ${u.icon} text-[10px]"></i>`;
+
+            // Update Role Alert Box in Dashboard
+            document.getElementById('roleNameText').textContent = u.name;
+            document.getElementById('roleDescText').textContent = u.desc;
+            const roleBox = document.getElementById('roleIconBox');
+            roleBox.className = `w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${role === 'admin' ? 'bg-rose-100 text-rose-700' : (role === 'operator' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}`;
+            roleBox.innerHTML = `<i class="fa-solid ${u.icon}"></i>`;
+
+            // Update Action Buttons Visibility
             const btnCreate = document.getElementById('btn-create-shipment');
             const btnAddCk = document.getElementById('btn-add-checkpoint');
             const btnRepEx = document.getElementById('btn-report-exception');
 
-            if (currentRole === 'admin') {
-                nameEl.textContent = 'System Administrator (Full Oversight & Governance)';
-                descEl.textContent = 'Admin has unrestricted visibility, carrier & location management, soft-delete authorization, and audit trail inspection.';
-                iconBox.className = 'w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm';
-                iconBox.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
-                if (btnCreate) btnCreate.style.display = 'flex';
-                if (btnAddCk) btnAddCk.style.display = 'flex';
-                if (btnRepEx) btnRepEx.style.display = 'flex';
-            } else if (currentRole === 'operator') {
-                nameEl.textContent = 'Logistics Dispatch Operator';
-                descEl.textContent = 'Operator manages active shipments, records physical GPS & hub tracking checkpoints, updates status transitions, and manages incident reports.';
-                iconBox.className = 'w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm';
-                iconBox.innerHTML = '<i class="fa-solid fa-headset"></i>';
-                if (btnCreate) btnCreate.style.display = 'flex';
-                if (btnAddCk) btnAddCk.style.display = 'flex';
-                if (btnRepEx) btnRepEx.style.display = 'flex';
-            } else {
-                nameEl.textContent = 'Customer Client Portal (PT Nusantara Tech Logistics)';
-                descEl.textContent = 'Customer has scoped read-only access strictly confined to their own booked cargo. Enforces backend tenant isolation rules.';
-                iconBox.className = 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm';
-                iconBox.innerHTML = '<i class="fa-solid fa-building"></i>';
+            if (role === 'customer') {
                 if (btnCreate) btnCreate.style.display = 'none';
                 if (btnAddCk) btnAddCk.style.display = 'none';
                 if (btnRepEx) btnRepEx.style.display = 'none';
+            } else {
+                if (btnCreate) btnCreate.style.display = 'flex';
+                if (btnAddCk) btnAddCk.style.display = 'flex';
+                if (btnRepEx) btnRepEx.style.display = 'flex';
             }
+
+            // Sync pills in top nav
+            ['admin', 'operator', 'customer'].forEach(r => {
+                const btn = document.getElementById(`role-${r}`);
+                if (btn) {
+                    if (r === role) {
+                        btn.className = `px-2 py-0.5 rounded font-bold transition text-white ${r === 'admin' ? 'bg-rose-600' : (r === 'operator' ? 'bg-amber-600' : 'bg-emerald-600')}`;
+                    } else {
+                        btn.className = "px-2 py-0.5 rounded font-bold transition text-slate-300 hover:text-white";
+                    }
+                }
+            });
+
+            renderShipmentsTable();
+            renderExceptions();
+            populateMapShipmentOptions();
         }
 
         // Scenario Preset Selector Logic (Slide 23)
         function changeScenario(scenKey) {
             currentScenario = scenKey;
             const sc = scenarios[scenKey];
-            document.getElementById('badge-threshold-active').textContent = `Current Medium Threshold: ${sc.threshold.toFixed(1)}h`;
+            document.getElementById('badge-threshold-active').textContent = `Active Medium Threshold: ${sc.threshold.toFixed(1)}h`;
 
-            // Recalculate delays across all shipments
             shipments.forEach(s => {
                 if (s.delay_hours > 0) {
                     if (s.delay_hours > 24) s.delay_severity = 'HIGH';
@@ -800,7 +1009,7 @@ Click an endpoint on the left to inspect the live response...
             runDelayCalculator();
         }
 
-        // Tab Switcher
+        // Tab Navigation
         function switchTab(tabId) {
             ['dashboard', 'shipments', 'map-view', 'exceptions', 'api-explorer'].forEach(t => {
                 const v = document.getElementById(`view-${t}`);
@@ -815,20 +1024,20 @@ Click an endpoint on the left to inspect the live response...
             });
 
             if (tabId === 'map-view' && leafletMap) {
-                setTimeout(() => { leafletMap.invalidateSize(); renderMapForShipment(); }, 200);
+                setTimeout(() => { leafletMap.invalidateSize(); renderMapForShipment(); }, 150);
             }
         }
 
-        // Render Shipments Table with Role-based filtering & Search
+        // Render Shipments
         function renderShipmentsTable() {
             const tbody = document.getElementById('shipmentsTableBody');
+            if (!tbody) return;
             const search = document.getElementById('shipmentSearchInput') ? document.getElementById('shipmentSearchInput').value.toLowerCase() : '';
             const statusF = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : '';
             const delayF = document.getElementById('delayFilter') ? document.getElementById('delayFilter').value : '';
 
             let list = shipments;
             if (currentRole === 'customer') {
-                // Customer only sees customer_id 3 (PT Nusantara Tech)
                 list = list.filter(s => s.customer_id === 3);
             }
 
@@ -898,7 +1107,7 @@ Click an endpoint on the left to inspect the live response...
                 tbody.appendChild(tr);
             });
 
-            // Update stats
+            // Update KPI stats
             document.getElementById('stat-total').textContent = list.length;
             document.getElementById('stat-intransit').textContent = list.filter(s => s.current_status === 'IN_TRANSIT').length;
             document.getElementById('stat-delivered').textContent = list.filter(s => s.current_status === 'DELIVERED').length;
@@ -918,7 +1127,7 @@ Click an endpoint on the left to inspect the live response...
             }
         }
 
-        // Initialize Charts
+        // Charts Init
         function initCharts() {
             const ctxStatus = document.getElementById('dashboardStatusChart').getContext('2d');
             statusChartInst = new Chart(ctxStatus, {
@@ -960,7 +1169,7 @@ Click an endpoint on the left to inspect the live response...
             });
         }
 
-        // Initialize Leaflet Map
+        // Leaflet Map Init
         function initLeafletMap() {
             leafletMap = L.map('demoMap').setView([-6.103814, 106.883713], 2);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -973,6 +1182,7 @@ Click an endpoint on the left to inspect the live response...
 
         function populateMapShipmentOptions() {
             const sel = document.getElementById('mapShipmentSelector');
+            if (!sel) return;
             sel.innerHTML = '';
             let list = shipments;
             if (currentRole === 'customer') list = list.filter(s => s.customer_id === 3);
@@ -993,7 +1203,8 @@ Click an endpoint on the left to inspect the live response...
 
         function viewShipmentOnMap(id) {
             selectedShipmentId = parseInt(id);
-            document.getElementById('mapShipmentSelector').value = id;
+            const sel = document.getElementById('mapShipmentSelector');
+            if (sel) sel.value = id;
             switchTab('map-view');
             renderMapForShipment();
         }
@@ -1040,59 +1251,66 @@ Click an endpoint on the left to inspect the live response...
             }
 
             // Update Specs widget
-            document.getElementById('mapShipmentSpecs').innerHTML = `
-                <div class="font-bold text-slate-800 text-sm mb-2">${s.shipment_number} - Details</div>
-                <div class="flex justify-between py-1 border-b border-slate-100">
-                    <span class="text-slate-500">Commodity</span>
-                    <span class="font-semibold text-slate-800 text-right">${s.cargo_type}</span>
-                </div>
-                <div class="flex justify-between py-1 border-b border-slate-100">
-                    <span class="text-slate-500">Gross Weight</span>
-                    <span class="font-mono font-bold text-slate-800">${s.weight_kg.toLocaleString()} kg</span>
-                </div>
-                <div class="flex justify-between py-1 border-b border-slate-100">
-                    <span class="text-slate-500">Carrier Line</span>
-                    <span class="text-slate-700">${s.carrier_name}</span>
-                </div>
-                <div class="flex justify-between py-1 border-b border-slate-100">
-                    <span class="text-slate-500">Schedule Status</span>
-                    <span class="${s.is_delayed ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}">
-                        ${s.is_delayed ? `Delayed +${s.delay_hours}h (${s.delay_severity})` : 'On-Time'}
-                    </span>
-                </div>
-            `;
+            const specs = document.getElementById('mapShipmentSpecs');
+            if (specs) {
+                specs.innerHTML = `
+                    <div class="font-bold text-slate-800 text-sm mb-2">${s.shipment_number} - Details</div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Commodity</span>
+                        <span class="font-semibold text-slate-800 text-right">${s.cargo_type}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Gross Weight</span>
+                        <span class="font-mono font-bold text-slate-800">${s.weight_kg.toLocaleString()} kg</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Carrier Line</span>
+                        <span class="text-slate-700">${s.carrier_name}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Schedule Status</span>
+                        <span class="${s.is_delayed ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}">
+                            ${s.is_delayed ? `Delayed +${s.delay_hours}h (${s.delay_severity})` : 'On-Time'}
+                        </span>
+                    </div>
+                `;
+            }
 
-            document.getElementById('mapWeatherCity').textContent = `${s.dest_name} (${s.dest_country})`;
+            const wCity = document.getElementById('mapWeatherCity');
+            if (wCity) wCity.textContent = `${s.dest_name} (${s.dest_country})`;
 
-            // Render Timeline
+            // Timeline
             const tl = document.getElementById('timelineContainer');
-            tl.innerHTML = '';
-            if (s.events && s.events.length > 0) {
-                s.events.forEach(ev => {
-                    const div = document.createElement('div');
-                    div.className = 'relative flex items-start gap-4';
-                    div.innerHTML = `
-                        <div class="absolute -left-6 top-1 w-5 h-5 rounded-full border-2 bg-white flex items-center justify-center ${ev.is_exception ? 'border-rose-500' : 'border-sky-600'}">
-                            <div class="w-2 h-2 rounded-full ${ev.is_exception ? 'bg-rose-500' : 'bg-sky-600'}"></div>
-                        </div>
-                        <div class="flex-1 p-3 rounded-xl border ${ev.is_exception ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200'} text-xs">
-                            <div class="flex justify-between font-bold text-slate-800">
-                                <span>${ev.name} &bull; <span class="text-[10px] uppercase ${ev.is_exception ? 'text-rose-600' : 'text-sky-600'}">${ev.type}</span></span>
-                                <span class="font-mono text-slate-400 text-[10px]">${ev.time} UTC</span>
+            if (tl) {
+                tl.innerHTML = '';
+                if (s.events && s.events.length > 0) {
+                    s.events.forEach(ev => {
+                        const div = document.createElement('div');
+                        div.className = 'relative flex items-start gap-4';
+                        div.innerHTML = `
+                            <div class="absolute -left-6 top-1 w-5 h-5 rounded-full border-2 bg-white flex items-center justify-center ${ev.is_exception ? 'border-rose-500' : 'border-sky-600'}">
+                                <div class="w-2 h-2 rounded-full ${ev.is_exception ? 'bg-rose-500' : 'bg-sky-600'}"></div>
                             </div>
-                            <p class="text-slate-600 mt-1">${ev.notes}</p>
-                        </div>
-                    `;
-                    tl.appendChild(div);
-                });
-            } else {
-                tl.innerHTML = '<div class="text-xs text-slate-400 py-3 italic">No checkpoints recorded yet. Consignment at booking stage.</div>';
+                            <div class="flex-1 p-3 rounded-xl border ${ev.is_exception ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200'} text-xs">
+                                <div class="flex justify-between font-bold text-slate-800">
+                                    <span>${ev.name} &bull; <span class="text-[10px] uppercase ${ev.is_exception ? 'text-rose-600' : 'text-sky-600'}">${ev.type}</span></span>
+                                    <span class="font-mono text-slate-400 text-[10px]">${ev.time} UTC</span>
+                                </div>
+                                <p class="text-slate-600 mt-1">${ev.notes}</p>
+                            </div>
+                        `;
+                        tl.appendChild(div);
+                    });
+                } else {
+                    tl.innerHTML = '<div class="text-xs text-slate-400 py-3 italic">No checkpoints recorded yet. Consignment at booking stage.</div>';
+                }
             }
         }
 
         // Exceptions Render
         function renderExceptions() {
             const grid = document.getElementById('exceptionsGrid');
+            if (!grid) return;
             grid.innerHTML = '';
 
             let list = exceptions;
@@ -1130,7 +1348,8 @@ Click an endpoint on the left to inspect the live response...
                 grid.appendChild(card);
             });
 
-            document.getElementById('stat-exceptions').textContent = list.filter(ex => ex.status !== 'RESOLVED').length;
+            const statEx = document.getElementById('stat-exceptions');
+            if (statEx) statEx.textContent = list.filter(ex => ex.status !== 'RESOLVED').length;
         }
 
         function resolveException(id) {
@@ -1171,7 +1390,7 @@ Click an endpoint on the left to inspect the live response...
             }
         }
 
-        // Lifecycle State Transition Simulation (Slide 6)
+        // State Machine Transition Simulation (Slide 6)
         function triggerLifecycleTransition(id) {
             const s = shipments.find(item => item.id === id);
             if (!s) return;
@@ -1187,18 +1406,18 @@ Click an endpoint on the left to inspect the live response...
 
             const next = transitions[s.current_status];
             if (!next) {
-                alert(`Status ${s.current_status} is a terminal state! In accordance with Slide 6 business rules, terminal states cannot transition backward.`);
+                alert(`Status ${s.current_status} adalah status terminal! Sesuai aturan Slide 6, status terminal tidak dapat kembali ke awal.`);
                 return;
             }
 
-            if (confirm(`Advance shipment #${s.shipment_number} status from ${s.current_status} to ${next}?`)) {
+            if (confirm(`Ubah status pengiriman #${s.shipment_number} dari ${s.current_status} menjadi ${next}?`)) {
                 s.current_status = next;
                 renderShipmentsTable();
             }
         }
 
         function deleteShipment(id) {
-            if (confirm("Soft-delete this shipment from active database view?")) {
+            if (confirm("Soft-delete shipment ini dari database?")) {
                 shipments = shipments.filter(s => s.id !== id);
                 renderShipmentsTable();
                 populateMapShipmentOptions();
