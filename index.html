@@ -238,9 +238,6 @@
                     <button onclick="switchTab('exceptions')" id="tab-exceptions" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Exceptions
                     </button>
-                    <button onclick="switchTab('api-explorer')" id="tab-api-explorer" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-terminal text-emerald-400"></i> REST API
-                    </button>
                 </div>
             </div>
         </header>
@@ -527,55 +524,6 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="exceptionsGrid">
                     <!-- Injected dynamically -->
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- TAB 5: REST API EXPLORER -->
-            <!-- ========================================== -->
-            <div id="view-api-explorer" class="hidden space-y-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">REST API Interactive Sandbox</h2>
-                        <p class="text-xs text-slate-500 mt-1">Slide 12 &amp; 13 endpoints simulation (Sanctum Tokens, JSON responses)</p>
-                    </div>
-                    <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
-                        Contract Verified: 200 / 201 / 401 / 403 / 404 / 422
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                        <div class="text-xs font-bold uppercase text-slate-600 mb-2">Select Endpoint to Test:</div>
-                        <button onclick="testApiEndpoint('GET_SHIPMENTS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments
-                        </button>
-                        <button onclick="testApiEndpoint('GET_SINGLE_SHIPMENT')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1
-                        </button>
-                        <button onclick="testApiEndpoint('GET_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1/tracking
-                        </button>
-                        <button onclick="testApiEndpoint('POST_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">POST</span> /api/shipments/1/tracking
-                        </button>
-                        <button onclick="testApiEndpoint('GET_CARRIERS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/carriers
-                        </button>
-                        <button onclick="testApiEndpoint('GET_WEATHER')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/weather?lat=51.95&amp;lng=4.14
-                        </button>
-                    </div>
-
-                    <div class="lg:col-span-2 bg-navy-900 rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col">
-                        <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-3">
-                            <span id="apiMethodEndpoint" class="font-mono text-sky-300 font-bold">GET /api/shipments</span>
-                            <span id="apiStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">200 OK</span>
-                        </div>
-                        <pre id="apiJsonOutput" class="flex-1 font-mono text-xs text-emerald-400 bg-black/40 p-4 rounded-xl overflow-x-auto max-h-[420px]">
-Click an endpoint on the left to inspect the live response...
-                        </pre>
-                    </div>
                 </div>
             </div>
 
@@ -1011,7 +959,7 @@ Click an endpoint on the left to inspect the live response...
 
         // Tab Navigation
         function switchTab(tabId) {
-            ['dashboard', 'shipments', 'map-view', 'exceptions', 'api-explorer'].forEach(t => {
+            ['dashboard', 'shipments', 'map-view', 'exceptions'].forEach(t => {
                 const v = document.getElementById(`view-${t}`);
                 const b = document.getElementById(`tab-${t}`);
                 if (t === tabId) {
@@ -1169,11 +1117,19 @@ Click an endpoint on the left to inspect the live response...
             });
         }
 
-        // Leaflet Map Init
+        // Leaflet Map Init with robust CORS/file-protocol friendly tile server
         function initLeafletMap() {
-            leafletMap = L.map('demoMap').setView([-6.103814, 106.883713], 2);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
+            if (leafletMap) return;
+            leafletMap = L.map('demoMap', {
+                worldCopyJump: true,
+                zoomControl: true
+            }).setView([-6.103814, 106.883713], 2);
+
+            // CARTO Voyager tiles (powered by OpenStreetMap data, fast global CDN, zero 403 blocks)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 19
             }).addTo(leafletMap);
 
             mapLayerGroup = L.layerGroup().addTo(leafletMap);
@@ -1474,81 +1430,6 @@ Click an endpoint on the left to inspect the live response...
             closeModal('demoExceptionModal');
             renderExceptions();
             switchTab('exceptions');
-        }
-
-        // REST API Simulation Explorer (Slide 12 & 13)
-        function testApiEndpoint(ep) {
-            const endpointLabel = document.getElementById('apiMethodEndpoint');
-            const statusBadge = document.getElementById('apiStatusBadge');
-            const jsonOutput = document.getElementById('apiJsonOutput');
-
-            if (ep === 'GET_SHIPMENTS') {
-                endpointLabel.textContent = 'GET /api/shipments';
-                statusBadge.textContent = '200 OK';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    data: shipments.slice(0, 2),
-                    meta: { current_page: 1, last_page: 1, per_page: 10, total: shipments.length }
-                }, null, 2);
-            } else if (ep === 'GET_SINGLE_SHIPMENT') {
-                endpointLabel.textContent = 'GET /api/shipments/1';
-                statusBadge.textContent = '200 OK';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    data: shipments[0]
-                }, null, 2);
-            } else if (ep === 'GET_TRACKING') {
-                endpointLabel.textContent = 'GET /api/shipments/1/tracking';
-                statusBadge.textContent = '200 OK';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    data: {
-                        shipment_number: shipments[0].shipment_number,
-                        events: shipments[0].events
-                    }
-                }, null, 2);
-            } else if (ep === 'POST_TRACKING') {
-                endpointLabel.textContent = 'POST /api/shipments/1/tracking';
-                statusBadge.textContent = '201 Created';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    message: "Tracking event recorded successfully in immutable timeline",
-                    data: {
-                        id: 994,
-                        shipment_id: 1,
-                        location_name: "Suez Anchorage Checkpoint",
-                        event_time: "2026-11-29T10:00:00Z"
-                    }
-                }, null, 2);
-            } else if (ep === 'GET_CARRIERS') {
-                endpointLabel.textContent = 'GET /api/carriers';
-                statusBadge.textContent = '200 OK';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    data: [
-                        { id: 1, code: "MAEU", name: "Maersk Line Global", service_type: "SEA_FREIGHT", status: "ACTIVE" },
-                        { id: 2, code: "MSCU", name: "MSC Mediterranean", service_type: "SEA_FREIGHT", status: "ACTIVE" },
-                        { id: 3, code: "EVER", name: "Evergreen Marine Corp", service_type: "SEA_FREIGHT", status: "ACTIVE" }
-                    ]
-                }, null, 2);
-            } else if (ep === 'GET_WEATHER') {
-                endpointLabel.textContent = 'GET /api/weather?latitude=51.9546&longitude=4.1458';
-                statusBadge.textContent = '200 OK';
-                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
-                jsonOutput.textContent = JSON.stringify({
-                    success: true,
-                    temperature_celsius: 21.5,
-                    wind_speed_kmh: 14.8,
-                    humidity_pct: 72,
-                    condition_label: "Mainly Clear / Moderate Maritime Breeze",
-                    source: "Open-Meteo Maritime Weather API"
-                }, null, 2);
-            }
         }
     </script>
 </body>
