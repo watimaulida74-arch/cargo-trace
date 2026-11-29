@@ -30,11 +30,17 @@
 
         const map = L.map('fullMap').setView([originLat, originLng], 3);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
+        const streetMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Street Navigation',
+            maxZoom: 18
         }).addTo(map);
+
+        const oceanMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; NOAA, GEBCO Nautical Data',
+            maxZoom: 13
+        });
+
+        L.control.layers({ "🗺️ Street GIS": streetMap, "🌊 Ocean Chart": oceanMap }).addTo(map);
 
         const latLngs = [];
 

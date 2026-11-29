@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CargoTrace - Global Shipment Visibility &amp; Tracking Platform (UAS Live Demo)</title>
+    <title>CargoTrace - Global Shipment Visibility &amp; Tracking Platform</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -33,6 +33,136 @@
     <style>
         .leaflet-container { z-index: 10; font-family: inherit; }
         .tab-btn.active { background-color: #0284c7; color: #ffffff; }
+
+        /* Custom Leaflet Pins and Radar Pulses */
+        .custom-map-marker {
+            background: transparent;
+            border: none;
+        }
+        .marker-pin-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .marker-origin-pin {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+            border: 2.5px solid #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .marker-dest-pin {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+            border: 2.5px solid #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .marker-vessel-pin {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.55);
+            border: 2.5px solid #ffffff;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+        .vessel-ripple {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 9999px;
+            background: rgba(2, 132, 199, 0.25);
+            border: 1.5px solid rgba(2, 132, 199, 0.6);
+            animation: radar-pulse 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .vessel-label {
+            position: absolute;
+            top: -24px;
+            white-space: nowrap;
+            background: rgba(15, 23, 42, 0.9);
+            color: #38bdf8;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+        }
+        .marker-checkpoint-pin {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #ffffff;
+            color: #0284c7;
+            border: 3px solid #0284c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+            cursor: pointer;
+        }
+        .marker-checkpoint-exception {
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 3px solid #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 2px 10px rgba(220, 38, 38, 0.4);
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes radar-pulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .marker-origin-pin:hover, .marker-dest-pin:hover, .marker-vessel-pin:hover {
+            transform: scale(1.15);
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 16px !important;
+            padding: 4px !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+            border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px !important;
+            line-height: 1.4 !important;
+            font-family: inherit !important;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -49,7 +179,6 @@
             </div>
             <h1 class="text-3xl font-black text-white tracking-tight flex items-center justify-center gap-2">
                 CargoTrace
-                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio</span>
             </h1>
             <p class="text-xs text-slate-400 font-mono tracking-wider mt-1">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</p>
         </div>
@@ -147,7 +276,7 @@
             </form>
 
             <div class="text-center text-[10px] text-slate-400">
-                UAS Web Programming 2 &bull; Deterministic ETA &bull; Leaflet Map &bull; REST API
+                Enterprise Logistics Engine &bull; Deterministic ETA &bull; Geospatial Waypoints &bull; Real-time Weather
             </div>
         </div>
     </div>
@@ -218,7 +347,7 @@
                     </div>
                     <div>
                         <div class="font-extrabold text-xl tracking-tight flex items-center gap-2">
-                            CargoTrace <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio</span>
+                            CargoTrace
                         </div>
                         <div class="text-[10px] text-slate-400 font-mono tracking-wider">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</div>
                     </div>
@@ -455,34 +584,106 @@
             <!-- TAB 3: LIVE MAP & DETAILS VIEW -->
             <!-- ========================================== -->
             <div id="view-map-view" class="hidden space-y-6">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Geographic Map &amp; Tracking Timeline</h2>
-                        <p class="text-xs text-slate-500 mt-1">OpenStreetMap + Leaflet.js with live waypoint plotting &amp; weather</p>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
+                            <i class="fa-solid fa-earth-americas text-sky-600"></i>
+                            Geographic Map &amp; Maritime Tracking
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Multi-layer GIS navigation with live vessel positioning, route waypoints, and open weather telemetry</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-600">Select Shipment:</label>
-                        <select id="mapShipmentSelector" onchange="selectShipmentForMap(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-bold">
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-bold text-slate-600 whitespace-nowrap">Select Shipment:</label>
+                        <select id="mapShipmentSelector" onchange="selectShipmentForMap(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold bg-white shadow-sm focus:ring-2 focus:ring-sky-500">
                             <!-- Populated dynamically -->
                         </select>
                     </div>
                 </div>
 
+                <!-- Vessel Route Telemetry HUD Banner -->
+                <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 text-white p-5 rounded-2xl shadow-lg border border-slate-700/80">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Origin & Dest Labels -->
+                        <div class="flex items-center gap-4 flex-1">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-sm">
+                                    <i class="fa-solid fa-anchor"></i>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Origin Port</div>
+                                    <div class="text-sm font-black text-white" id="hudOriginCity">Jakarta (ID)</div>
+                                </div>
+                            </div>
+
+                            <!-- Animated Route Progress Bar -->
+                            <div class="flex-1 px-4 hidden md:block">
+                                <div class="flex justify-between text-[11px] font-mono text-slate-300 mb-1">
+                                    <span id="hudVesselName"><i class="fa-solid fa-ship text-sky-400 mr-1"></i> Maersk Line Global</span>
+                                    <span id="hudProgressPercent" class="font-bold text-sky-300">65% En Route</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden p-0.5 border border-slate-600">
+                                    <div id="hudProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-sky-400 to-sky-500 rounded-full transition-all duration-700 shadow-sm shadow-sky-400/50" style="width: 65%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                    <span id="hudDistanceCovered">Speed: 18.4 kts</span>
+                                    <span id="hudEtaStatus" class="font-semibold text-amber-400">Delayed +14h (MEDIUM)</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center font-bold text-sm">
+                                    <i class="fa-solid fa-flag-checkered"></i>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Destination Port</div>
+                                    <div class="text-sm font-black text-white" id="hudDestCity">Rotterdam (NL)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Quick Controls -->
+                        <div class="flex items-center gap-2 border-t lg:border-t-0 lg:border-l border-slate-700/80 pt-3 lg:pt-0 lg:pl-4">
+                            <button type="button" onclick="centerOnActiveVessel()" class="px-3 py-1.5 rounded-xl bg-sky-600/30 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30 text-xs font-bold transition flex items-center gap-1.5" title="Focus Active Vessel">
+                                <i class="fa-solid fa-crosshairs"></i> Focus Vessel
+                            </button>
+                            <button type="button" onclick="fitFullRouteBounds()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition flex items-center gap-1.5" title="View Entire Ocean Route">
+                                <i class="fa-solid fa-expand"></i> Full Route
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                        <div id="demoMap" class="w-full h-96 rounded-xl border border-slate-200"></div>
+                    <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
+                            <span class="flex items-center gap-2 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Live GIS Track &bull; Esri High-Res Tiles
+                            </span>
+                            <div class="flex items-center gap-3 text-[11px]">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Origin</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Vessel</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Destination</span>
+                            </div>
+                        </div>
+                        <div id="demoMap" class="w-full h-[480px] rounded-xl border border-slate-200 shadow-inner overflow-hidden"></div>
                     </div>
 
                     <div class="space-y-4">
                         <!-- Weather Widget (Slide 9) -->
-                        <div class="bg-gradient-to-br from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-sm border border-slate-800">
-                            <div class="flex items-center justify-between text-xs text-sky-300 font-bold uppercase mb-2">
-                                <span><i class="fa-solid fa-cloud-sun mr-1"></i> Destination Weather</span>
-                                <span class="text-[9px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Open-Meteo API</span>
+                        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-5 rounded-2xl shadow-sm border border-slate-800 relative overflow-hidden">
+                            <div class="absolute -right-4 -bottom-4 text-7xl text-sky-500/10 pointer-events-none">
+                                <i class="fa-solid fa-cloud-bolt"></i>
                             </div>
-                            <div class="text-3xl font-black" id="mapWeatherTemp">21.5°C</div>
-                            <div class="text-xs text-slate-300" id="mapWeatherCondition">Mainly Clear Maritime Breeze</div>
-                            <div class="text-[10px] text-slate-400 mt-1" id="mapWeatherCity">Port of Rotterdam (Netherlands)</div>
+                            <div class="flex items-center justify-between text-xs text-sky-300 font-bold uppercase mb-2">
+                                <span><i class="fa-solid fa-cloud-sun mr-1.5"></i> Destination Weather</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/20">Open-Meteo API</span>
+                            </div>
+                            <div class="text-3xl font-black tracking-tight" id="mapWeatherTemp">21.5°C</div>
+                            <div class="text-xs text-slate-300 font-medium mt-0.5" id="mapWeatherCondition">Mainly Clear Maritime Breeze</div>
+                            <div class="text-[11px] text-sky-400 mt-2 font-mono flex items-center gap-1.5" id="mapWeatherCity">
+                                <i class="fa-solid fa-location-dot text-rose-400"></i> Port of Rotterdam (Netherlands)
+                            </div>
                         </div>
 
                         <!-- Selected Shipment Specs -->
@@ -498,7 +699,7 @@
                         <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-timeline text-sky-600"></i> Checkpoint History Timeline
                         </h3>
-                        <button onclick="openAddEventModal()" id="btn-add-checkpoint" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <button onclick="openAddEventModal()" id="btn-add-checkpoint" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-sky-600/20">
                             <i class="fa-solid fa-location-dot"></i> Add Checkpoint
                         </button>
                     </div>
@@ -1117,23 +1318,61 @@
             });
         }
 
-        // Leaflet Map Init with robust CORS/file-protocol friendly tile server
+        let activeRouteBounds = null;
+        let activeVesselLatLng = null;
+
+        // Leaflet Map Init with Esri ArcGIS Street, Ocean, and Satellite layers (Zero 403 blocks, zero watermarks)
         function initLeafletMap() {
             if (leafletMap) return;
             leafletMap = L.map('demoMap', {
                 worldCopyJump: true,
-                zoomControl: true
-            }).setView([-6.103814, 106.883713], 2);
+                zoomControl: true,
+                minZoom: 2,
+                maxZoom: 18
+            }).setView([15, 65], 3);
 
-            // CARTO Voyager tiles (powered by OpenStreetMap data, fast global CDN, zero 403 blocks)
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
-                maxZoom: 19
+            // 1. Esri World Street Map (Crisp, clean, professional GIS navigation)
+            const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri &mdash; Street Navigation',
+                maxZoom: 18
             }).addTo(leafletMap);
+
+            // 2. Esri Ocean Bathymetry Map (Dedicated nautical maritime chart base)
+            const oceanLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri &mdash; NOAA, GEBCO Maritime Data',
+                maxZoom: 13
+            });
+
+            // 3. Esri World Imagery (High-res satellite photography)
+            const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri &mdash; Earthstar Geographics',
+                maxZoom: 18
+            });
+
+            // Base map switcher control
+            const baseLayers = {
+                "🗺️ Street GIS": streetLayer,
+                "🌊 Ocean Chart": oceanLayer,
+                "🛰️ Satellite": satLayer
+            };
+            L.control.layers(baseLayers, null, { position: 'topright' }).addTo(leafletMap);
 
             mapLayerGroup = L.layerGroup().addTo(leafletMap);
             renderMapForShipment();
+        }
+
+        function centerOnActiveVessel() {
+            if (leafletMap && activeVesselLatLng) {
+                leafletMap.flyTo(activeVesselLatLng, 6, { animate: true, duration: 1.2 });
+            } else if (leafletMap && activeRouteBounds) {
+                leafletMap.fitBounds(activeRouteBounds, { padding: [50, 50] });
+            }
+        }
+
+        function fitFullRouteBounds() {
+            if (leafletMap && activeRouteBounds) {
+                leafletMap.flyToBounds(activeRouteBounds, { padding: [50, 50], animate: true, duration: 1 });
+            }
         }
 
         function populateMapShipmentOptions() {
@@ -1174,36 +1413,190 @@
 
             const latLngs = [];
 
-            // Origin
-            L.circleMarker([s.origin_lat, s.origin_lng], {
-                color: '#10b981', fillColor: '#10b981', fillOpacity: 0.9, radius: 8
-            }).addTo(mapLayerGroup).bindPopup(`<strong>Origin:</strong><br>${s.origin_name}<br>${s.origin_city}`);
+            // 1. Origin Marker (Anchor Pin)
+            const originIcon = L.divIcon({
+                className: 'custom-map-marker',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -18],
+                html: `<div class="marker-pin-wrapper"><div class="marker-origin-pin" title="Origin Port"><i class="fa-solid fa-anchor"></i></div></div>`
+            });
+            const originMarker = L.marker([s.origin_lat, s.origin_lng], { icon: originIcon }).addTo(mapLayerGroup);
+            originMarker.bindPopup(`
+                <div class="text-xs">
+                    <div class="flex items-center gap-1.5 font-black text-emerald-700 uppercase tracking-wider text-[10px] mb-1">
+                        <i class="fa-solid fa-anchor"></i> Origin Port of Loading
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm">${s.origin_name}</div>
+                    <div class="text-slate-500 text-[11px] font-mono mt-0.5">${s.origin_city}, ${s.origin_country}</div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                        <span>Coordinates</span>
+                        <span class="font-mono">${s.origin_lat.toFixed(4)}, ${s.origin_lng.toFixed(4)}</span>
+                    </div>
+                </div>
+            `);
             latLngs.push([s.origin_lat, s.origin_lng]);
 
-            // Checkpoints
-            if (s.events) {
-                s.events.forEach(ev => {
-                    if (ev.lat && ev.lng) {
-                        L.circleMarker([ev.lat, ev.lng], {
-                            color: ev.is_exception ? '#ef4444' : '#0284c7',
-                            fillColor: ev.is_exception ? '#ef4444' : '#0284c7',
-                            fillOpacity: 0.9,
-                            radius: 6
-                        }).addTo(mapLayerGroup).bindPopup(`<strong>${ev.name}</strong><br>${ev.type}<br>${ev.time}<br>${ev.notes}`);
-                        latLngs.push([ev.lat, ev.lng]);
-                    }
-                });
-            }
+            // 2. Intermediate Checkpoints & Active Vessel
+            const events = s.events || [];
+            activeVesselLatLng = null;
 
-            // Destination
-            L.circleMarker([s.dest_lat, s.dest_lng], {
-                color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.9, radius: 8
-            }).addTo(mapLayerGroup).bindPopup(`<strong>Destination:</strong><br>${s.dest_name}<br>${s.dest_city}, ${s.dest_country}`);
+            events.forEach((ev, idx) => {
+                if (ev.lat && ev.lng) {
+                    latLngs.push([ev.lat, ev.lng]);
+                    const isLatestEvent = (idx === events.length - 1) && (s.status !== 'DELIVERED');
+
+                    if (isLatestEvent) {
+                        activeVesselLatLng = [ev.lat, ev.lng];
+                        const vesselIcon = L.divIcon({
+                            className: 'custom-map-marker',
+                            iconSize: [40, 40],
+                            iconAnchor: [20, 20],
+                            popupAnchor: [0, -22],
+                            html: `
+                                <div class="marker-pin-wrapper">
+                                    <div class="vessel-ripple"></div>
+                                    <div class="marker-vessel-pin" title="Active Vessel: ${s.carrier_name}">
+                                        <i class="fa-solid fa-ship"></i>
+                                    </div>
+                                    <div class="vessel-label">ACTIVE VESSEL</div>
+                                </div>
+                            `
+                        });
+                        const vesselMarker = L.marker([ev.lat, ev.lng], { icon: vesselIcon }).addTo(mapLayerGroup);
+                        vesselMarker.bindPopup(`
+                            <div class="text-xs">
+                                <div class="flex items-center gap-1.5 font-black text-sky-700 uppercase tracking-wider text-[10px] mb-1">
+                                    <i class="fa-solid fa-satellite-dish animate-pulse text-sky-500"></i> Active Vessel Position
+                                </div>
+                                <div class="font-bold text-slate-800 text-sm">${s.carrier_name}</div>
+                                <div class="text-slate-600 text-[11px] font-mono mt-0.5">${ev.name} &bull; ${ev.type}</div>
+                                <div class="mt-2 p-2 rounded-lg bg-sky-50 border border-sky-100 text-[11px] text-sky-900">
+                                    <i class="fa-solid fa-info-circle mr-1 text-sky-600"></i> ${ev.notes}
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                                    <span>Telemetry Timestamp</span>
+                                    <span class="font-mono">${ev.time} UTC</span>
+                                </div>
+                            </div>
+                        `);
+                    } else {
+                        const checkIcon = L.divIcon({
+                            className: 'custom-map-marker',
+                            iconSize: [26, 26],
+                            iconAnchor: [13, 13],
+                            popupAnchor: [0, -15],
+                            html: `
+                                <div class="marker-pin-wrapper">
+                                    <div class="${ev.is_exception ? 'marker-checkpoint-exception' : 'marker-checkpoint-pin'}" title="${ev.name}">
+                                        <i class="fa-solid ${ev.is_exception ? 'fa-triangle-exclamation' : 'fa-circle-dot'}"></i>
+                                    </div>
+                                </div>
+                            `
+                        });
+                        const marker = L.marker([ev.lat, ev.lng], { icon: checkIcon }).addTo(mapLayerGroup);
+                        marker.bindPopup(`
+                            <div class="text-xs">
+                                <div class="flex items-center gap-1.5 font-bold ${ev.is_exception ? 'text-rose-600' : 'text-sky-600'} uppercase text-[10px] mb-1">
+                                    <i class="fa-solid ${ev.is_exception ? 'fa-triangle-exclamation' : 'fa-location-crosshairs'}"></i> Waypoint Milestone #${idx + 1}
+                                </div>
+                                <div class="font-bold text-slate-800">${ev.name}</div>
+                                <div class="text-slate-500 text-[11px]">${ev.type} &bull; ${ev.time} UTC</div>
+                                <div class="mt-1 text-slate-600">${ev.notes}</div>
+                            </div>
+                        `);
+                    }
+                }
+            });
+
+            // 3. Destination Marker (Checkered Flag Pin)
+            const destIcon = L.divIcon({
+                className: 'custom-map-marker',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -18],
+                html: `<div class="marker-pin-wrapper"><div class="marker-dest-pin" title="Destination Port"><i class="fa-solid fa-flag-checkered"></i></div></div>`
+            });
+            const destMarker = L.marker([s.dest_lat, s.dest_lng], { icon: destIcon }).addTo(mapLayerGroup);
+            destMarker.bindPopup(`
+                <div class="text-xs">
+                    <div class="flex items-center gap-1.5 font-black text-rose-700 uppercase tracking-wider text-[10px] mb-1">
+                        <i class="fa-solid fa-flag-checkered"></i> Destination Port of Discharge
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm">${s.dest_name}</div>
+                    <div class="text-slate-500 text-[11px] font-mono mt-0.5">${s.dest_city}, ${s.dest_country}</div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                        <span>Coordinates</span>
+                        <span class="font-mono">${s.dest_lat.toFixed(4)}, ${s.dest_lng.toFixed(4)}</span>
+                    </div>
+                </div>
+            `);
             latLngs.push([s.dest_lat, s.dest_lng]);
 
+            // 4. Polylines: Glowing marine base track + high-visibility dashed route line
             if (latLngs.length > 1) {
-                const poly = L.polyline(latLngs, { color: '#0284c7', weight: 3, dashArray: '6, 6', opacity: 0.85 }).addTo(mapLayerGroup);
-                leafletMap.fitBounds(poly.getBounds(), { padding: [35, 35] });
+                // Outer glow track
+                L.polyline(latLngs, {
+                    color: '#0369a1',
+                    weight: 6,
+                    opacity: 0.35,
+                    lineCap: 'round',
+                    lineJoin: 'round'
+                }).addTo(mapLayerGroup);
+
+                // Dashed high-contrast course line
+                const activeRoutePoly = L.polyline(latLngs, {
+                    color: '#0284c7',
+                    weight: 3,
+                    dashArray: '8, 8',
+                    opacity: 0.95
+                }).addTo(mapLayerGroup);
+
+                activeRouteBounds = activeRoutePoly.getBounds();
+                leafletMap.fitBounds(activeRouteBounds, { padding: [45, 45] });
+            }
+
+            // 5. Update Vessel Route Telemetry HUD Banner
+            const hudOriginCity = document.getElementById('hudOriginCity');
+            if (hudOriginCity) hudOriginCity.textContent = `${s.origin_city} (${s.origin_country || 'ID'})`;
+
+            const hudDestCity = document.getElementById('hudDestCity');
+            if (hudDestCity) hudDestCity.textContent = `${s.dest_city} (${s.dest_country || 'NL'})`;
+
+            const hudVesselName = document.getElementById('hudVesselName');
+            if (hudVesselName) hudVesselName.innerHTML = `<i class="fa-solid fa-ship text-sky-400 mr-1.5"></i> ${s.carrier_name}`;
+
+            let progressPct = 0;
+            if (s.status === 'DELIVERED') progressPct = 100;
+            else if (s.status === 'BOOKED') progressPct = 5;
+            else {
+                const totalSteps = events.length + 1;
+                progressPct = Math.min(92, Math.max(25, Math.round((events.length / totalSteps) * 85)));
+            }
+
+            const hudProgressBar = document.getElementById('hudProgressBar');
+            if (hudProgressBar) hudProgressBar.style.width = `${progressPct}%`;
+
+            const hudProgressPercent = document.getElementById('hudProgressPercent');
+            if (hudProgressPercent) hudProgressPercent.textContent = s.status === 'DELIVERED' ? '100% Completed' : `${progressPct}% En Route`;
+
+            const hudDistanceCovered = document.getElementById('hudDistanceCovered');
+            if (hudDistanceCovered) {
+                hudDistanceCovered.innerHTML = s.status === 'DELIVERED' ? 'Voyage Complete' : `Speed: ~18.5 kts &bull; Route: ${s.origin_city} &rarr; ${s.dest_city}`;
+            }
+
+            const hudEtaStatus = document.getElementById('hudEtaStatus');
+            if (hudEtaStatus) {
+                if (s.is_delayed) {
+                    hudEtaStatus.className = 'font-bold text-amber-400';
+                    hudEtaStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Delayed +${s.delay_hours}h (${s.delay_severity})`;
+                } else if (s.status === 'DELIVERED') {
+                    hudEtaStatus.className = 'font-bold text-emerald-400';
+                    hudEtaStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Safely Delivered`;
+                } else {
+                    hudEtaStatus.className = 'font-bold text-emerald-400';
+                    hudEtaStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> On-Time Schedule`;
+                }
             }
 
             // Update Specs widget

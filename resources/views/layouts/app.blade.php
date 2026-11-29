@@ -59,7 +59,7 @@
                     </div>
                     <div>
                         <div class="font-extrabold text-lg tracking-tight flex items-center gap-1.5">
-                            CargoTrace <span class="text-xs px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Brief</span>
+                            CargoTrace
                         </div>
                         <div class="text-[10px] text-slate-400 font-mono tracking-wider">GLOBAL VISIBILITY PLATFORM</div>
                     </div>
@@ -183,7 +183,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
         <div class="flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto">
-            <span>CargoTrace &bull; Final Project UAS Web Programming 2 &bull; Built with Laravel, MySQL, Leaflet.js &amp; Chart.js</span>
+            <span>CargoTrace &bull; Enterprise Global Shipment Visibility Platform &bull; Built with Laravel, MySQL, Leaflet.js &amp; Chart.js</span>
             <span class="text-slate-400">Deterministic ETA Engine &bull; RBAC Protected &bull; REST API Enabled</span>
         </div>
     </footer>
