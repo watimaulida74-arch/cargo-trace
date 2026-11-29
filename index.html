@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoTrace - Global Shipment Visibility &amp; Tracking Platform (UAS Live Demo)</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#0f172a', 900: '#090d16' },
+                        sky: { 600: '#0284c7', 700: '#0369a1' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Leaflet CSS & JS CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .leaflet-container { z-index: 10; font-family: inherit; }
+        .tab-btn.active { background-color: #0284c7; color: #ffffff; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Role & Scenario Simulator Switcher Bar -->
+    <div class="bg-navy-900 text-white text-xs py-2 px-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
+        <!-- Role Switcher -->
+        <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-user-shield text-sky-400"></i> Active Role:
+            </span>
+            <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+                <button onclick="setRole('admin')" id="role-admin" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-rose-600 text-white">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Admin
+                </button>
+                <button onclick="setRole('operator')" id="role-operator" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-headset mr-1"></i> Operator
+                </button>
+                <button onclick="setRole('customer')" id="role-customer" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-building mr-1"></i> Customer
+                </button>
+            </div>
+        </div>
+
+        <!-- Group Scenario Preset Selector (Slide 23) -->
+        <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-sliders text-amber-400"></i> Group Scenario:
+            </span>
+            <select id="scenarioSelector" onchange="changeScenario(this.value)" class="bg-slate-800 text-sky-300 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none">
+                <option value="GROUP_A" selected>Group A (SE Asia &rarr; Europe | 12h Threshold | Customs Hold)</option>
+                <option value="GROUP_B">Group B (Asia &rarr; N. America | 18h Threshold | Weather Delay)</option>
+                <option value="GROUP_C">Group C (SE Asia &rarr; Australia | 24h Threshold | Doc Issue)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Header Navbar -->
+    <header class="bg-navy-800 text-white border-b border-slate-700/80 px-4 lg:px-8 py-3.5 shadow-sm">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-ship text-xl"></i>
+                </div>
+                <div>
+                    <div class="font-extrabold text-xl tracking-tight flex items-center gap-2">
+                        CargoTrace <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold uppercase">UAS Portfolio Demo</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-mono tracking-wider">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</div>
+                </div>
+            </div>
+
+            <!-- View Tabs -->
+            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button onclick="switchTab('shipments')" id="tab-shipments" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked"></i> Shipments
+                </button>
+                <button onclick="switchTab('map-view')" id="tab-map-view" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot"></i> Live Map
+                </button>
+                <button onclick="switchTab('exceptions')" id="tab-exceptions" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Exceptions
+                </button>
+                <button onclick="switchTab('api-explorer')" id="tab-api-explorer" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-terminal text-emerald-400"></i> REST API
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 space-y-6">
+
+        <!-- Banner Alert: Role & Scenario Info -->
+        <div id="roleAlert" class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+                <div id="roleIconBox" class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <span class="text-slate-400">Current Context:</span>
+                    <strong id="roleNameText" class="text-slate-800 text-sm block">System Administrator (Full Oversight &amp; Audit)</strong>
+                </div>
+            </div>
+            <div id="roleDescText" class="text-slate-500 max-w-md">
+                Admin can configure carriers &amp; locations, execute soft-deletes, resolve critical exceptions, and inspect the immutable audit log.
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: DASHBOARD VIEW -->
+        <!-- ========================================== -->
+        <div id="view-dashboard" class="space-y-6">
+            <!-- 5 KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Total Shipments</span>
+                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-slate-800" id="stat-total">5</div>
+                    <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                        <i class="fa-solid fa-database text-emerald-500"></i> Live Database Record
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">In Transit</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-ship"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-blue-600" id="stat-intransit">2</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Active transit legs</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Delivered</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-emerald-600" id="stat-delivered">1</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Terminal successful arrival</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Delayed</span>
+                        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-rose-600" id="stat-delayed">3</div>
+                    <div class="text-[11px] text-rose-500 font-semibold mt-1">
+                        Delay Rate: <span id="stat-delay-rate">60%</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Open Exceptions</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-amber-600" id="stat-exceptions">2</div>
+                    <div class="text-[11px] text-amber-600 font-semibold mt-1">
+                        Incident Rate: <span id="stat-ex-rate">40%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-sky-600"></i> Shipments by Lifecycle Status
+                        </h2>
+                        <span class="text-[11px] text-slate-400">Validated State Flow</span>
+                    </div>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="dashboardStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-sky-600"></i> Carrier Distribution Volume
+                        </h2>
+                        <span class="text-[11px] text-slate-400">Real-time Volume Split</span>
+                    </div>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="dashboardCarrierChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deterministic Delay Rule Tester Card (Slide 8 & 19) -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-amber-500"></i> Interactive Delay Rule &amp; Severity Tester
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Test the deterministic business logic engine in real time with scenario thresholds</p>
+                    </div>
+                    <span class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold" id="badge-threshold-active">
+                        Current Medium Threshold: 12.0h
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs items-end">
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Contractual Expected Arrival</label>
+                        <input type="datetime-local" id="calc-expected" value="2026-12-05T10:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Estimated Arrival (ETA)</label>
+                        <input type="datetime-local" id="calc-estimated" value="2026-12-06T00:00" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <button type="button" onclick="runDelayCalculator()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Evaluate Rule
+                        </button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" id="calc-result">
+                        <div class="font-bold text-slate-800">Result: <span class="text-rose-600">+14.0h (MEDIUM)</span></div>
+                        <div class="text-[10px] text-slate-500">Triggered: ETA &gt; Expected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: SHIPMENTS DIRECTORY VIEW -->
+        <!-- ========================================== -->
+        <div id="view-shipments" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Shipments Directory &amp; Lifecycle</h2>
+                    <p class="text-xs text-slate-500 mt-1">Validated status transitions, container specifications, and waypoints</p>
+                </div>
+                <button onclick="openNewShipmentModal()" id="btn-create-shipment" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-plus"></i> New Shipment
+                </button>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+                <input type="text" id="shipmentSearchInput" onkeyup="renderShipmentsTable()" placeholder="Search by number or commodity..."
+                    class="px-3.5 py-2 rounded-xl border border-slate-300 w-64 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+
+                <select id="statusFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="">All Statuses</option>
+                    <option value="CREATED">CREATED</option>
+                    <option value="BOOKED">BOOKED</option>
+                    <option value="PICKED_UP">PICKED_UP</option>
+                    <option value="IN_TRANSIT">IN_TRANSIT</option>
+                    <option value="DELIVERED">DELIVERED</option>
+                    <option value="EXCEPTION">EXCEPTION</option>
+                </select>
+
+                <select id="delayFilter" onchange="renderShipmentsTable()" class="px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="">All Schedules</option>
+                    <option value="delayed">Delayed Only</option>
+                    <option value="ontime">On-Time Only</option>
+                </select>
+            </div>
+
+            <!-- Shipments Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">Shipment No.</th>
+                                <th class="py-3 px-4">Customer</th>
+                                <th class="py-3 px-4">Route</th>
+                                <th class="py-3 px-4">Carrier</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Schedule / Delay</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shipmentsTableBody" class="divide-y divide-slate-100">
+                            <!-- Injected dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: LIVE MAP & DETAILS VIEW -->
+        <!-- ========================================== -->
+        <div id="view-map-view" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Geographic Map &amp; Tracking Timeline</h2>
+                    <p class="text-xs text-slate-500 mt-1">OpenStreetMap + Leaflet.js with real-time waypoint plotting and weather telemetry</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-bold text-slate-600">Select Shipment:</label>
+                    <select id="mapShipmentSelector" onchange="selectShipmentForMap(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-bold">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Map & Weather Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div id="demoMap" class="w-full h-96 rounded-xl border border-slate-200"></div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Weather Widget (Slide 9) -->
+                    <div class="bg-gradient-to-br from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-sm border border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-sky-300 font-bold uppercase mb-2">
+                            <span><i class="fa-solid fa-cloud-sun mr-1"></i> Destination Weather</span>
+                            <span class="text-[9px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Open-Meteo API</span>
+                        </div>
+                        <div class="text-3xl font-black" id="mapWeatherTemp">21.5°C</div>
+                        <div class="text-xs text-slate-300" id="mapWeatherCondition">Mainly Clear Maritime Breeze</div>
+                        <div class="text-[10px] text-slate-400 mt-1" id="mapWeatherCity">Port of Rotterdam (Netherlands)</div>
+                    </div>
+
+                    <!-- Selected Shipment Specs -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs" id="mapShipmentSpecs">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chronological Timeline for Selected Shipment (Slide 7) -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-timeline text-sky-600"></i> Checkpoint History Timeline
+                    </h3>
+                    <button onclick="openAddEventModal()" id="btn-add-checkpoint" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot"></i> Add Checkpoint
+                    </button>
+                </div>
+                <div id="timelineContainer" class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: EXCEPTIONS VIEW -->
+        <!-- ========================================== -->
+        <div id="view-exceptions" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">Exceptions &amp; Disruptions Hub</h2>
+                    <p class="text-xs text-slate-500 mt-1">Lifecycle: OPEN &rarr; INVESTIGATING &rarr; RESOLVED with resolution logging</p>
+                </div>
+                <button onclick="openReportExceptionModal()" id="btn-report-exception" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Flag Incident
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="exceptionsGrid">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: REST API EXPLORER -->
+        <!-- ========================================== -->
+        <div id="view-api-explorer" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">REST API Interactive Sandbox</h2>
+                    <p class="text-xs text-slate-500 mt-1">Live endpoint simulation conforming to Slide 12 &amp; 13 specifications (Sanctum Tokens, JSON responses)</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                    Contract Verified: 200 / 201 / 401 / 403 / 404 / 422
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Endpoint Chooser -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="text-xs font-bold uppercase text-slate-600 mb-2">Select Endpoint to Test:</div>
+                    <button onclick="testApiEndpoint('GET_SHIPMENTS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments
+                    </button>
+                    <button onclick="testApiEndpoint('GET_SINGLE_SHIPMENT')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1
+                    </button>
+                    <button onclick="testApiEndpoint('GET_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/shipments/1/tracking
+                    </button>
+                    <button onclick="testApiEndpoint('POST_TRACKING')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">POST</span> /api/shipments/1/tracking
+                    </button>
+                    <button onclick="testApiEndpoint('GET_CARRIERS')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/carriers
+                    </button>
+                    <button onclick="testApiEndpoint('GET_WEATHER')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-xs font-mono">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GET</span> /api/weather?lat=51.95&amp;lng=4.14
+                    </button>
+                </div>
+
+                <!-- API Response Output -->
+                <div class="lg:col-span-2 bg-navy-900 rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col">
+                    <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-3">
+                        <span id="apiMethodEndpoint" class="font-mono text-sky-300 font-bold">GET /api/shipments</span>
+                        <span id="apiStatusBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">200 OK</span>
+                    </div>
+                    <pre id="apiJsonOutput" class="flex-1 font-mono text-xs text-emerald-400 bg-black/40 p-4 rounded-xl overflow-x-auto max-h-[420px]">
+Click an endpoint on the left to inspect the live response...
+                    </pre>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modals for Interactive Demo -->
+    <!-- Modal 1: Add Tracking Event -->
+    <div id="demoEventModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">Add Tracking Checkpoint</h3>
+                <button onclick="closeModal('demoEventModal')" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Checkpoint Location Name</label>
+                <input type="text" id="modalEventLocation" value="Suez Canal South Terminal" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Latitude</label>
+                    <input type="number" step="0.0001" id="modalEventLat" value="29.9737" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Longitude</label>
+                    <input type="number" step="0.0001" id="modalEventLng" value="32.5599" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Remarks</label>
+                <textarea id="modalEventNotes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300">Convoy passage cleared.</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('demoEventModal')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+                <button onclick="saveDemoEvent()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold">Save Checkpoint</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Report Exception -->
+    <div id="demoExceptionModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">Flag Shipment Incident</h3>
+                <button onclick="closeModal('demoExceptionModal')" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Disruption Type (Slide 8)</label>
+                <select id="modalExType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="CUSTOMS_HOLD">CUSTOMS_HOLD</option>
+                    <option value="WEATHER_DELAY">WEATHER_DELAY</option>
+                    <option value="PORT_CONGESTION">PORT_CONGESTION</option>
+                    <option value="DAMAGED">DAMAGED</option>
+                    <option value="MISROUTED">MISROUTED</option>
+                    <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Severity</label>
+                <select id="modalExSeverity" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM" selected>MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Incident Narrative</label>
+                <textarea id="modalExDesc" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="Describe the physical disruption and estimated schedule effect..."></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('demoExceptionModal')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+                <button onclick="saveDemoException()" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Submit Incident</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Data Store & Application Logic -->
+    <script>
+        // Core in-memory database mirroring Laravel Eloquent models & seeders
+        let currentRole = 'admin';
+        let currentScenario = 'GROUP_A';
+
+        const scenarios = {
+            'GROUP_A': { name: 'Group A (Southeast Asia -> Europe)', threshold: 12.0, primaryEx: 'CUSTOMS_HOLD' },
+            'GROUP_B': { name: 'Group B (Asia -> North America)', threshold: 18.0, primaryEx: 'WEATHER_DELAY' },
+            'GROUP_C': { name: 'Group C (Southeast Asia -> Australia)', threshold: 24.0, primaryEx: 'DOCUMENTATION_ISSUE' }
+        };
+
+        let shipments = [
+            {
+                id: 1,
+                shipment_number: 'CT-2024-8891',
+                customer_id: 3,
+                customer_name: 'PT Nusantara Tech Logistics',
+                carrier_name: 'Maersk Line Global',
+                carrier_code: 'MAEU',
+                origin_name: 'Port of Tanjung Priok',
+                origin_city: 'Jakarta',
+                origin_lat: -6.103814,
+                origin_lng: 106.883713,
+                dest_name: 'Port of Rotterdam',
+                dest_city: 'Rotterdam',
+                dest_country: 'Netherlands',
+                dest_lat: 51.9546,
+                dest_lng: 4.1458,
+                cargo_type: 'High-Precision Electronic Components & Microchips',
+                weight_kg: 14250,
+                current_status: 'EXCEPTION',
+                is_delayed: true,
+                delay_hours: 14.0,
+                delay_severity: 'MEDIUM',
+                expected_arrival: '2026-12-05 10:00',
+                estimated_arrival: '2026-12-06 00:00',
+                events: [
+                    { id: 101, status: 'CREATED', type: 'BOOKING_CONFIRMED', name: 'Tanjung Priok Container Terminal', lat: -6.1038, lng: 106.8837, time: '2026-11-20 09:00', notes: 'Booking confirmed and accepted.' },
+                    { id: 102, status: 'PICKED_UP', type: 'CARGO_RECEIVED', name: 'Tanjung Priok Berth 3', lat: -6.1042, lng: 106.8845, time: '2026-11-21 14:30', notes: 'Loaded on vessel Maersk Mc-Kinney.' },
+                    { id: 103, status: 'IN_TRANSIT', type: 'TRANSSHIPMENT', name: 'Port of Singapore Pasir Panjang', lat: 1.2750, lng: 103.7850, time: '2026-11-24 11:15', notes: 'Transshipped to Europe megacarrier.' },
+                    { id: 104, status: 'EXCEPTION', type: 'CUSTOMS_HOLD_NOTICE', name: 'Rotterdam Customs Inspection Berth', lat: 51.9546, lng: 4.1458, time: '2026-11-28 16:00', notes: 'EU conformity documentation verification underway.', is_exception: true }
+                ]
+            },
+            {
+                id: 2,
+                shipment_number: 'CT-2024-5412',
+                customer_id: 4,
+                customer_name: 'Global Asia Retail Ltd',
+                carrier_name: 'Evergreen Marine Corp',
+                carrier_code: 'EVER',
+                origin_name: 'Port of Singapore',
+                origin_city: 'Singapore',
+                origin_lat: 1.2644,
+                origin_lng: 103.8220,
+                dest_name: 'Port of Los Angeles',
+                dest_city: 'Los Angeles',
+                dest_country: 'United States',
+                dest_lat: 33.74318,
+                dest_lng: -118.2673,
+                cargo_type: 'Automotive Lithium-Ion Battery Modules',
+                weight_kg: 28500,
+                current_status: 'IN_TRANSIT',
+                is_delayed: true,
+                delay_hours: 26.0,
+                delay_severity: 'HIGH',
+                expected_arrival: '2026-12-08 18:00',
+                estimated_arrival: '2026-12-09 20:00',
+                events: [
+                    { id: 201, status: 'CREATED', type: 'CLEARANCE', name: 'Port of Singapore Brani Terminal', lat: 1.2644, lng: 103.8220, time: '2026-11-22 10:00', notes: 'Hazardous cargo clearance authorized.' },
+                    { id: 202, status: 'IN_TRANSIT', type: 'OCEAN_CROSSING', name: 'Mid-Pacific Navigation Corridor', lat: 22.4000, lng: -168.1000, time: '2026-11-27 06:45', notes: 'Vessel rerouted south due to Severe Pacific storm.', is_exception: true }
+                ]
+            },
+            {
+                id: 3,
+                shipment_number: 'CT-2024-3190',
+                customer_id: 3,
+                customer_name: 'PT Nusantara Tech Logistics',
+                carrier_name: 'MSC Mediterranean',
+                carrier_code: 'MSCU',
+                origin_name: 'Port of Tanjung Priok',
+                origin_city: 'Jakarta',
+                origin_lat: -6.103814,
+                origin_lng: 106.883713,
+                dest_name: 'Port of Melbourne',
+                dest_city: 'Melbourne',
+                dest_country: 'Australia',
+                dest_lat: -37.8283,
+                dest_lng: 144.9189,
+                cargo_type: 'Eco-friendly Textile & Apparel Export',
+                weight_kg: 9800,
+                current_status: 'IN_TRANSIT',
+                is_delayed: true,
+                delay_hours: 4.0,
+                delay_severity: 'LOW',
+                expected_arrival: '2026-12-04 12:00',
+                estimated_arrival: '2026-12-04 16:00',
+                events: [
+                    { id: 301, status: 'IN_TRANSIT', type: 'DEPARTURE', name: 'Java Sea Berth', lat: -6.1038, lng: 106.8837, time: '2026-11-25 08:00', notes: 'En route to Melbourne Swanson Dock.' }
+                ]
+            },
+            {
+                id: 4,
+                shipment_number: 'CT-2024-1005',
+                customer_id: 4,
+                customer_name: 'Global Asia Retail Ltd',
+                carrier_name: 'DHL Global Forwarding',
+                carrier_code: 'DHLG',
+                origin_name: 'Port of Hamburg',
+                origin_city: 'Hamburg',
+                origin_lat: 53.5324,
+                origin_lng: 9.9678,
+                dest_name: 'Port of Singapore',
+                dest_city: 'Singapore',
+                dest_country: 'Singapore',
+                dest_lat: 1.2644,
+                dest_lng: 103.8220,
+                cargo_type: 'Pharmaceutical Vaccines & Diagnostics',
+                weight_kg: 3200,
+                current_status: 'DELIVERED',
+                is_delayed: false,
+                delay_hours: 0,
+                delay_severity: 'NONE',
+                expected_arrival: '2026-11-27 16:00',
+                estimated_arrival: '2026-11-27 16:00',
+                events: [
+                    { id: 401, status: 'DELIVERED', type: 'HANDOVER', name: 'Singapore Changi Cold Chain Hub', lat: 1.3644, lng: 103.9915, time: '2026-11-27 16:20', notes: 'Consignee received and verified temperature records.' }
+                ]
+            },
+            {
+                id: 5,
+                shipment_number: 'CT-2024-9902',
+                customer_id: 3,
+                customer_name: 'PT Nusantara Tech Logistics',
+                carrier_name: 'Maersk Line Global',
+                carrier_code: 'MAEU',
+                origin_name: 'Port of Tanjung Priok',
+                origin_city: 'Jakarta',
+                origin_lat: -6.103814,
+                origin_lng: 106.883713,
+                dest_name: 'Port of Hamburg',
+                dest_city: 'Hamburg',
+                dest_country: 'Germany',
+                dest_lat: 53.5324,
+                dest_lng: 9.9678,
+                cargo_type: 'Specialty Arabica Coffee Beans',
+                weight_kg: 19500,
+                current_status: 'BOOKED',
+                is_delayed: false,
+                delay_hours: 0,
+                delay_severity: 'NONE',
+                expected_arrival: '2026-12-24 08:00',
+                estimated_arrival: '2026-12-24 08:00',
+                events: []
+            }
+        ];
+
+        let exceptions = [
+            {
+                id: 1,
+                shipment_id: 1,
+                shipment_number: 'CT-2024-8891',
+                type: 'CUSTOMS_HOLD',
+                severity: 'HIGH',
+                status: 'INVESTIGATING',
+                description: 'Dutch Customs authority requested technical conformity certificates for microchip consignment under EU Reg 2023/123.',
+                detected_at: '2026-11-28 14:00',
+                resolution_notes: null
+            },
+            {
+                id: 2,
+                shipment_id: 2,
+                shipment_number: 'CT-2024-5412',
+                type: 'WEATHER_DELAY',
+                severity: 'HIGH',
+                status: 'OPEN',
+                description: 'Severe Pacific storm forced vessel rerouting south, adding 26 hours to estimated arrival time.',
+                detected_at: '2026-11-27 06:00',
+                resolution_notes: null
+            },
+            {
+                id: 3,
+                shipment_id: 3,
+                shipment_number: 'CT-2024-3190',
+                type: 'DOCUMENTATION_ISSUE',
+                severity: 'LOW',
+                status: 'RESOLVED',
+                description: 'Fumigation timestamp discrepancy on commercial invoice.',
+                detected_at: '2026-11-26 10:00',
+                resolution_notes: 'Revised certificate submitted and approved by Australian Quarantine (AQIS).'
+            }
+        ];
+
+        let leafletMap = null;
+        let mapLayerGroup = null;
+        let selectedShipmentId = 1;
+
+        // Status Chart & Carrier Chart instances
+        let statusChartInst = null;
+        let carrierChartInst = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            initCharts();
+            renderShipmentsTable();
+            populateMapShipmentOptions();
+            renderExceptions();
+            initLeafletMap();
+            updateRoleUI();
+        });
+
+        // Role Switcher Logic
+        function setRole(role) {
+            currentRole = role;
+            ['admin', 'operator', 'customer'].forEach(r => {
+                const btn = document.getElementById(`role-${r}`);
+                if (r === role) {
+                    btn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-sky-600 text-white shadow";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
+                }
+            });
+
+            updateRoleUI();
+            renderShipmentsTable();
+            renderExceptions();
+            populateMapShipmentOptions();
+        }
+
+        function updateRoleUI() {
+            const nameEl = document.getElementById('roleNameText');
+            const descEl = document.getElementById('roleDescText');
+            const iconBox = document.getElementById('roleIconBox');
+
+            const btnCreate = document.getElementById('btn-create-shipment');
+            const btnAddCk = document.getElementById('btn-add-checkpoint');
+            const btnRepEx = document.getElementById('btn-report-exception');
+
+            if (currentRole === 'admin') {
+                nameEl.textContent = 'System Administrator (Full Oversight & Governance)';
+                descEl.textContent = 'Admin has unrestricted visibility, carrier & location management, soft-delete authorization, and audit trail inspection.';
+                iconBox.className = 'w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm';
+                iconBox.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+                if (btnCreate) btnCreate.style.display = 'flex';
+                if (btnAddCk) btnAddCk.style.display = 'flex';
+                if (btnRepEx) btnRepEx.style.display = 'flex';
+            } else if (currentRole === 'operator') {
+                nameEl.textContent = 'Logistics Dispatch Operator';
+                descEl.textContent = 'Operator manages active shipments, records physical GPS & hub tracking checkpoints, updates status transitions, and manages incident reports.';
+                iconBox.className = 'w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm';
+                iconBox.innerHTML = '<i class="fa-solid fa-headset"></i>';
+                if (btnCreate) btnCreate.style.display = 'flex';
+                if (btnAddCk) btnAddCk.style.display = 'flex';
+                if (btnRepEx) btnRepEx.style.display = 'flex';
+            } else {
+                nameEl.textContent = 'Customer Client Portal (PT Nusantara Tech Logistics)';
+                descEl.textContent = 'Customer has scoped read-only access strictly confined to their own booked cargo. Enforces backend tenant isolation rules.';
+                iconBox.className = 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm';
+                iconBox.innerHTML = '<i class="fa-solid fa-building"></i>';
+                if (btnCreate) btnCreate.style.display = 'none';
+                if (btnAddCk) btnAddCk.style.display = 'none';
+                if (btnRepEx) btnRepEx.style.display = 'none';
+            }
+        }
+
+        // Scenario Preset Selector Logic (Slide 23)
+        function changeScenario(scenKey) {
+            currentScenario = scenKey;
+            const sc = scenarios[scenKey];
+            document.getElementById('badge-threshold-active').textContent = `Current Medium Threshold: ${sc.threshold.toFixed(1)}h`;
+
+            // Recalculate delays across all shipments
+            shipments.forEach(s => {
+                if (s.delay_hours > 0) {
+                    if (s.delay_hours > 24) s.delay_severity = 'HIGH';
+                    else if (s.delay_hours > sc.threshold) s.delay_severity = 'MEDIUM';
+                    else s.delay_severity = 'LOW';
+                }
+            });
+
+            renderShipmentsTable();
+            runDelayCalculator();
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            ['dashboard', 'shipments', 'map-view', 'exceptions', 'api-explorer'].forEach(t => {
+                const v = document.getElementById(`view-${t}`);
+                const b = document.getElementById(`tab-${t}`);
+                if (t === tabId) {
+                    v.classList.remove('hidden');
+                    b.classList.add('active');
+                } else {
+                    v.classList.add('hidden');
+                    b.classList.remove('active');
+                }
+            });
+
+            if (tabId === 'map-view' && leafletMap) {
+                setTimeout(() => { leafletMap.invalidateSize(); renderMapForShipment(); }, 200);
+            }
+        }
+
+        // Render Shipments Table with Role-based filtering & Search
+        function renderShipmentsTable() {
+            const tbody = document.getElementById('shipmentsTableBody');
+            const search = document.getElementById('shipmentSearchInput') ? document.getElementById('shipmentSearchInput').value.toLowerCase() : '';
+            const statusF = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : '';
+            const delayF = document.getElementById('delayFilter') ? document.getElementById('delayFilter').value : '';
+
+            let list = shipments;
+            if (currentRole === 'customer') {
+                // Customer only sees customer_id 3 (PT Nusantara Tech)
+                list = list.filter(s => s.customer_id === 3);
+            }
+
+            if (search) {
+                list = list.filter(s => s.shipment_number.toLowerCase().includes(search) || s.cargo_type.toLowerCase().includes(search));
+            }
+            if (statusF) {
+                list = list.filter(s => s.current_status === statusF);
+            }
+            if (delayF === 'delayed') {
+                list = list.filter(s => s.is_delayed);
+            } else if (delayF === 'ontime') {
+                list = list.filter(s => !s.is_delayed);
+            }
+
+            tbody.innerHTML = '';
+            list.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+
+                const statusBadge = `
+                    <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold border ${getStatusStyle(s.current_status)}">
+                        ${s.current_status}
+                    </span>
+                `;
+
+                const delayBadge = s.is_delayed
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]"><i class="fa-solid fa-triangle-exclamation"></i> +${s.delay_hours}h (${s.delay_severity})</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]"><i class="fa-solid fa-check"></i> On-Time</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+                        <button onclick="viewShipmentOnMap(${s.id})" class="text-sky-600 hover:underline text-left">
+                            ${s.shipment_number}
+                        </button>
+                        <div class="text-[11px] font-sans font-normal text-slate-400">${s.cargo_type}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-800">${s.customer_name}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="font-semibold text-slate-700">${s.origin_city}</span>
+                        <span class="text-slate-400 text-[10px]">&rarr;</span>
+                        <span class="font-semibold text-slate-700">${s.dest_city}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-700">${s.carrier_name}</div>
+                    </td>
+                    <td class="py-3.5 px-4">${statusBadge}</td>
+                    <td class="py-3.5 px-4">${delayBadge}</td>
+                    <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="viewShipmentOnMap(${s.id})" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white transition font-bold" title="Open Map & Timeline">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </button>
+                        ${currentRole !== 'customer' ? `
+                            <button onclick="triggerLifecycleTransition(${s.id})" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition font-bold" title="Advance Lifecycle Status">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                        ` : ''}
+                        ${currentRole === 'admin' ? `
+                            <button onclick="deleteShipment(${s.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition font-bold" title="Soft-delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update stats
+            document.getElementById('stat-total').textContent = list.length;
+            document.getElementById('stat-intransit').textContent = list.filter(s => s.current_status === 'IN_TRANSIT').length;
+            document.getElementById('stat-delivered').textContent = list.filter(s => s.current_status === 'DELIVERED').length;
+            document.getElementById('stat-delayed').textContent = list.filter(s => s.is_delayed).length;
+            document.getElementById('stat-delay-rate').textContent = list.length > 0 ? Math.round((list.filter(s => s.is_delayed).length / list.length) * 100) + '%' : '0%';
+        }
+
+        function getStatusStyle(st) {
+            switch(st) {
+                case 'CREATED': return 'bg-slate-100 text-slate-700 border-slate-300';
+                case 'BOOKED': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                case 'PICKED_UP': return 'bg-purple-50 text-purple-700 border-purple-200';
+                case 'IN_TRANSIT': return 'bg-blue-50 text-blue-700 border-blue-200';
+                case 'DELIVERED': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'EXCEPTION': return 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse';
+                default: return 'bg-slate-100 text-slate-700 border-slate-300';
+            }
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            const ctxStatus = document.getElementById('dashboardStatusChart').getContext('2d');
+            statusChartInst = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'EXCEPTION'],
+                    datasets: [{
+                        data: [1, 1, 0, 2, 1, 1],
+                        backgroundColor: ['#38bdf8', '#6366f1', '#a855f7', '#2563eb', '#10b981', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+                }
+            });
+
+            const ctxCarrier = document.getElementById('dashboardCarrierChart').getContext('2d');
+            carrierChartInst = new Chart(ctxCarrier, {
+                type: 'bar',
+                data: {
+                    labels: ['Maersk', 'Evergreen', 'MSC', 'DHL'],
+                    datasets: [{
+                        label: 'Consignments',
+                        data: [2, 1, 1, 1],
+                        backgroundColor: '#0284c7',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // Initialize Leaflet Map
+        function initLeafletMap() {
+            leafletMap = L.map('demoMap').setView([-6.103814, 106.883713], 2);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(leafletMap);
+
+            mapLayerGroup = L.layerGroup().addTo(leafletMap);
+            renderMapForShipment();
+        }
+
+        function populateMapShipmentOptions() {
+            const sel = document.getElementById('mapShipmentSelector');
+            sel.innerHTML = '';
+            let list = shipments;
+            if (currentRole === 'customer') list = list.filter(s => s.customer_id === 3);
+
+            list.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.shipment_number} (${s.origin_city} -> ${s.dest_city})`;
+                if (s.id === selectedShipmentId) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function selectShipmentForMap(id) {
+            selectedShipmentId = parseInt(id);
+            renderMapForShipment();
+        }
+
+        function viewShipmentOnMap(id) {
+            selectedShipmentId = parseInt(id);
+            document.getElementById('mapShipmentSelector').value = id;
+            switchTab('map-view');
+            renderMapForShipment();
+        }
+
+        function renderMapForShipment() {
+            if (!leafletMap || !mapLayerGroup) return;
+            mapLayerGroup.clearLayers();
+
+            const s = shipments.find(item => item.id === selectedShipmentId);
+            if (!s) return;
+
+            const latLngs = [];
+
+            // Origin
+            L.circleMarker([s.origin_lat, s.origin_lng], {
+                color: '#10b981', fillColor: '#10b981', fillOpacity: 0.9, radius: 8
+            }).addTo(mapLayerGroup).bindPopup(`<strong>Origin:</strong><br>${s.origin_name}<br>${s.origin_city}`);
+            latLngs.push([s.origin_lat, s.origin_lng]);
+
+            // Checkpoints
+            if (s.events) {
+                s.events.forEach(ev => {
+                    if (ev.lat && ev.lng) {
+                        L.circleMarker([ev.lat, ev.lng], {
+                            color: ev.is_exception ? '#ef4444' : '#0284c7',
+                            fillColor: ev.is_exception ? '#ef4444' : '#0284c7',
+                            fillOpacity: 0.9,
+                            radius: 6
+                        }).addTo(mapLayerGroup).bindPopup(`<strong>${ev.name}</strong><br>${ev.type}<br>${ev.time}<br>${ev.notes}`);
+                        latLngs.push([ev.lat, ev.lng]);
+                    }
+                });
+            }
+
+            // Destination
+            L.circleMarker([s.dest_lat, s.dest_lng], {
+                color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.9, radius: 8
+            }).addTo(mapLayerGroup).bindPopup(`<strong>Destination:</strong><br>${s.dest_name}<br>${s.dest_city}, ${s.dest_country}`);
+            latLngs.push([s.dest_lat, s.dest_lng]);
+
+            if (latLngs.length > 1) {
+                const poly = L.polyline(latLngs, { color: '#0284c7', weight: 3, dashArray: '6, 6', opacity: 0.85 }).addTo(mapLayerGroup);
+                leafletMap.fitBounds(poly.getBounds(), { padding: [35, 35] });
+            }
+
+            // Update Specs widget
+            document.getElementById('mapShipmentSpecs').innerHTML = `
+                <div class="font-bold text-slate-800 text-sm mb-2">${s.shipment_number} - Details</div>
+                <div class="flex justify-between py-1 border-b border-slate-100">
+                    <span class="text-slate-500">Commodity</span>
+                    <span class="font-semibold text-slate-800 text-right">${s.cargo_type}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-100">
+                    <span class="text-slate-500">Gross Weight</span>
+                    <span class="font-mono font-bold text-slate-800">${s.weight_kg.toLocaleString()} kg</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-100">
+                    <span class="text-slate-500">Carrier Line</span>
+                    <span class="text-slate-700">${s.carrier_name}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-100">
+                    <span class="text-slate-500">Schedule Status</span>
+                    <span class="${s.is_delayed ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}">
+                        ${s.is_delayed ? `Delayed +${s.delay_hours}h (${s.delay_severity})` : 'On-Time'}
+                    </span>
+                </div>
+            `;
+
+            document.getElementById('mapWeatherCity').textContent = `${s.dest_name} (${s.dest_country})`;
+
+            // Render Timeline
+            const tl = document.getElementById('timelineContainer');
+            tl.innerHTML = '';
+            if (s.events && s.events.length > 0) {
+                s.events.forEach(ev => {
+                    const div = document.createElement('div');
+                    div.className = 'relative flex items-start gap-4';
+                    div.innerHTML = `
+                        <div class="absolute -left-6 top-1 w-5 h-5 rounded-full border-2 bg-white flex items-center justify-center ${ev.is_exception ? 'border-rose-500' : 'border-sky-600'}">
+                            <div class="w-2 h-2 rounded-full ${ev.is_exception ? 'bg-rose-500' : 'bg-sky-600'}"></div>
+                        </div>
+                        <div class="flex-1 p-3 rounded-xl border ${ev.is_exception ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200'} text-xs">
+                            <div class="flex justify-between font-bold text-slate-800">
+                                <span>${ev.name} &bull; <span class="text-[10px] uppercase ${ev.is_exception ? 'text-rose-600' : 'text-sky-600'}">${ev.type}</span></span>
+                                <span class="font-mono text-slate-400 text-[10px]">${ev.time} UTC</span>
+                            </div>
+                            <p class="text-slate-600 mt-1">${ev.notes}</p>
+                        </div>
+                    `;
+                    tl.appendChild(div);
+                });
+            } else {
+                tl.innerHTML = '<div class="text-xs text-slate-400 py-3 italic">No checkpoints recorded yet. Consignment at booking stage.</div>';
+            }
+        }
+
+        // Exceptions Render
+        function renderExceptions() {
+            const grid = document.getElementById('exceptionsGrid');
+            grid.innerHTML = '';
+
+            let list = exceptions;
+            if (currentRole === 'customer') {
+                list = list.filter(ex => ex.shipment_id === 1 || ex.shipment_id === 3);
+            }
+
+            list.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between text-xs space-y-3';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="font-mono font-bold text-sky-600 text-sm">#${ex.shipment_number}</span>
+                                <div class="text-[10px] text-slate-400">Detected: ${ex.detected_at} UTC</div>
+                            </div>
+                            <div class="flex gap-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ex.severity === 'HIGH' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${ex.severity}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ex.status === 'RESOLVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${ex.status}</span>
+                            </div>
+                        </div>
+                        <div class="font-bold text-slate-800 mt-2">${ex.type}</div>
+                        <p class="text-slate-600 mt-1">${ex.description}</p>
+                        ${ex.resolution_notes ? `<div class="mt-2 p-2 rounded-lg bg-emerald-50 text-emerald-800 text-[11px]"><strong>Resolved:</strong> ${ex.resolution_notes}</div>` : ''}
+                    </div>
+                    ${ex.status !== 'RESOLVED' && currentRole !== 'customer' ? `
+                        <div class="pt-2 border-t border-slate-100 flex justify-end">
+                            <button onclick="resolveException(${ex.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                                <i class="fa-solid fa-check mr-1"></i> Resolve Exception
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('stat-exceptions').textContent = list.filter(ex => ex.status !== 'RESOLVED').length;
+        }
+
+        function resolveException(id) {
+            const ex = exceptions.find(e => e.id === id);
+            if (!ex) return;
+            const notes = prompt("Enter resolution summary / action taken:", "Documentation verified and cargo released by authority.");
+            if (notes) {
+                ex.status = 'RESOLVED';
+                ex.resolution_notes = notes;
+                renderExceptions();
+            }
+        }
+
+        // Delay Rule Calculator (Slide 8)
+        function runDelayCalculator() {
+            const exp = new Date(document.getElementById('calc-expected').value);
+            const est = new Date(document.getElementById('calc-estimated').value);
+            const res = document.getElementById('calc-result');
+
+            const scen = scenarios[currentScenario];
+            const diffHours = (est - exp) / (1000 * 60 * 60);
+
+            if (diffHours > 0) {
+                let sev = 'LOW';
+                if (diffHours > 24) sev = 'HIGH';
+                else if (diffHours > scen.threshold) sev = 'MEDIUM';
+                else sev = 'LOW';
+
+                res.innerHTML = `
+                    <div class="font-bold text-slate-800">Result: <span class="text-rose-600 font-extrabold">+${diffHours.toFixed(1)}h (${sev})</span></div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Threshold: ${scen.threshold}h | Evaluated: ETA &gt; Expected</div>
+                `;
+            } else {
+                res.innerHTML = `
+                    <div class="font-bold text-slate-800">Result: <span class="text-emerald-600 font-extrabold">On-Schedule (0.0h)</span></div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Shipment strictly adheres to contractual window</div>
+                `;
+            }
+        }
+
+        // Lifecycle State Transition Simulation (Slide 6)
+        function triggerLifecycleTransition(id) {
+            const s = shipments.find(item => item.id === id);
+            if (!s) return;
+
+            const transitions = {
+                'CREATED': 'BOOKED',
+                'BOOKED': 'PICKED_UP',
+                'PICKED_UP': 'IN_TRANSIT',
+                'IN_TRANSIT': 'DELIVERED',
+                'EXCEPTION': 'IN_TRANSIT',
+                'DELIVERED': null
+            };
+
+            const next = transitions[s.current_status];
+            if (!next) {
+                alert(`Status ${s.current_status} is a terminal state! In accordance with Slide 6 business rules, terminal states cannot transition backward.`);
+                return;
+            }
+
+            if (confirm(`Advance shipment #${s.shipment_number} status from ${s.current_status} to ${next}?`)) {
+                s.current_status = next;
+                renderShipmentsTable();
+            }
+        }
+
+        function deleteShipment(id) {
+            if (confirm("Soft-delete this shipment from active database view?")) {
+                shipments = shipments.filter(s => s.id !== id);
+                renderShipmentsTable();
+                populateMapShipmentOptions();
+            }
+        }
+
+        // Modal Helpers
+        function openAddEventModal() { document.getElementById('demoEventModal').classList.remove('hidden'); }
+        function openReportExceptionModal() { document.getElementById('demoExceptionModal').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function saveDemoEvent() {
+            const s = shipments.find(item => item.id === selectedShipmentId);
+            if (!s) return;
+
+            const loc = document.getElementById('modalEventLocation').value;
+            const lat = parseFloat(document.getElementById('modalEventLat').value);
+            const lng = parseFloat(document.getElementById('modalEventLng').value);
+            const notes = document.getElementById('modalEventNotes').value;
+
+            s.events.push({
+                id: Date.now(),
+                status: s.current_status,
+                type: 'WAYPOINT_LOG',
+                name: loc,
+                lat: lat,
+                lng: lng,
+                time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                notes: notes,
+                is_exception: false
+            });
+
+            closeModal('demoEventModal');
+            renderMapForShipment();
+        }
+
+        function saveDemoException() {
+            const type = document.getElementById('modalExType').value;
+            const sev = document.getElementById('modalExSeverity').value;
+            const desc = document.getElementById('modalExDesc').value;
+
+            exceptions.unshift({
+                id: Date.now(),
+                shipment_id: selectedShipmentId,
+                shipment_number: shipments.find(s => s.id === selectedShipmentId).shipment_number,
+                type: type,
+                severity: sev,
+                status: 'OPEN',
+                description: desc,
+                detected_at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                resolution_notes: null
+            });
+
+            closeModal('demoExceptionModal');
+            renderExceptions();
+            switchTab('exceptions');
+        }
+
+        // REST API Simulation Explorer (Slide 12 & 13)
+        function testApiEndpoint(ep) {
+            const endpointLabel = document.getElementById('apiMethodEndpoint');
+            const statusBadge = document.getElementById('apiStatusBadge');
+            const jsonOutput = document.getElementById('apiJsonOutput');
+
+            if (ep === 'GET_SHIPMENTS') {
+                endpointLabel.textContent = 'GET /api/shipments';
+                statusBadge.textContent = '200 OK';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    data: shipments.slice(0, 2),
+                    meta: { current_page: 1, last_page: 1, per_page: 10, total: shipments.length }
+                }, null, 2);
+            } else if (ep === 'GET_SINGLE_SHIPMENT') {
+                endpointLabel.textContent = 'GET /api/shipments/1';
+                statusBadge.textContent = '200 OK';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    data: shipments[0]
+                }, null, 2);
+            } else if (ep === 'GET_TRACKING') {
+                endpointLabel.textContent = 'GET /api/shipments/1/tracking';
+                statusBadge.textContent = '200 OK';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    data: {
+                        shipment_number: shipments[0].shipment_number,
+                        events: shipments[0].events
+                    }
+                }, null, 2);
+            } else if (ep === 'POST_TRACKING') {
+                endpointLabel.textContent = 'POST /api/shipments/1/tracking';
+                statusBadge.textContent = '201 Created';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    message: "Tracking event recorded successfully in immutable timeline",
+                    data: {
+                        id: 994,
+                        shipment_id: 1,
+                        location_name: "Suez Anchorage Checkpoint",
+                        event_time: "2026-11-29T10:00:00Z"
+                    }
+                }, null, 2);
+            } else if (ep === 'GET_CARRIERS') {
+                endpointLabel.textContent = 'GET /api/carriers';
+                statusBadge.textContent = '200 OK';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    data: [
+                        { id: 1, code: "MAEU", name: "Maersk Line Global", service_type: "SEA_FREIGHT", status: "ACTIVE" },
+                        { id: 2, code: "MSCU", name: "MSC Mediterranean", service_type: "SEA_FREIGHT", status: "ACTIVE" },
+                        { id: 3, code: "EVER", name: "Evergreen Marine Corp", service_type: "SEA_FREIGHT", status: "ACTIVE" }
+                    ]
+                }, null, 2);
+            } else if (ep === 'GET_WEATHER') {
+                endpointLabel.textContent = 'GET /api/weather?latitude=51.9546&longitude=4.1458';
+                statusBadge.textContent = '200 OK';
+                statusBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold';
+                jsonOutput.textContent = JSON.stringify({
+                    success: true,
+                    temperature_celsius: 21.5,
+                    wind_speed_kmh: 14.8,
+                    humidity_pct: 72,
+                    condition_label: "Mainly Clear / Moderate Maritime Breeze",
+                    source: "Open-Meteo Maritime Weather API"
+                }, null, 2);
+            }
+        }
+    </script>
+</body>
+</html>
