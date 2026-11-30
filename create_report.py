@@ -33,7 +33,7 @@ def p_chapter_title(text):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       <w:b/>
-      <w:color w:val="0F172A"/>
+      <w:color w:val="000000"/>
       <w:sz w:val="30"/>
     </w:rPr>
     <w:t>{xml_escape(text)}</w:t>
@@ -50,7 +50,7 @@ def p_h1(text):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       <w:b/>
-      <w:color w:val="0284C7"/>
+      <w:color w:val="000000"/>
       <w:sz w:val="26"/>
     </w:rPr>
     <w:t>{xml_escape(text)}</w:t>
@@ -67,7 +67,7 @@ def p_h2(text):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       <w:b/>
-      <w:color w:val="334155"/>
+      <w:color w:val="000000"/>
       <w:sz w:val="23"/>
     </w:rPr>
     <w:t>{xml_escape(text)}</w:t>
@@ -81,7 +81,7 @@ def p_normal(text, bold_prefix="", italic=False):
   <w:rPr>
     <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
     <w:b/>
-    <w:color w:val="0F172A"/>
+    <w:color w:val="000000"/>
     <w:sz w:val="24"/>
   </w:rPr>
   <w:t xml:space="preserve">{xml_escape(bold_prefix)} </w:t>
@@ -98,6 +98,7 @@ def p_normal(text, bold_prefix="", italic=False):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       {it_tag}
+      <w:color w:val="000000"/>
       <w:sz w:val="24"/>
     </w:rPr>
     <w:t xml:space="preserve">{xml_escape(text)}</w:t>
@@ -110,6 +111,7 @@ def p_bullet(label, desc=""):
         desc_xml = f"""<w:r>
   <w:rPr>
     <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
+    <w:color w:val="000000"/>
     <w:sz w:val="24"/>
   </w:rPr>
   <w:t xml:space="preserve">: {xml_escape(desc)}</w:t>
@@ -125,7 +127,7 @@ def p_bullet(label, desc=""):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       <w:b/>
-      <w:color w:val="0284C7"/>
+      <w:color w:val="000000"/>
       <w:sz w:val="24"/>
     </w:rPr>
     <w:t xml:space="preserve">• </w:t>
@@ -134,6 +136,7 @@ def p_bullet(label, desc=""):
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
       <w:b/>
+      <w:color w:val="000000"/>
       <w:sz w:val="24"/>
     </w:rPr>
     <w:t xml:space="preserve">{xml_escape(label)}</w:t>
@@ -150,7 +153,7 @@ def p_code_box(code_text):
         p_xmls.append(f"""<w:p>
   <w:pPr>
     <w:pBdr>
-      <w:left w:val="single" w:sz="24" w:space="12" w:color="0284C7"/>
+      <w:left w:val="single" w:sz="24" w:space="12" w:color="000000"/>
     </w:pBdr>
     <w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/>
     <w:spacing w:before="{before}" w:after="{after}" w:line="240" w:lineRule="auto"/>
@@ -158,7 +161,7 @@ def p_code_box(code_text):
   <w:r>
     <w:rPr>
       <w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>
-      <w:color w:val="0F172A"/>
+      <w:color w:val="000000"/>
       <w:sz w:val="19"/>
     </w:rPr>
     <w:t xml:space="preserve">{xml_escape(l)}</w:t>
@@ -203,7 +206,7 @@ def build_table(headers, rows, col_widths=None):
         cells = ""
         for c_idx, cell_text in enumerate(row):
             w = col_widths[c_idx]
-            align = "center" if (c_idx == 0 or cell_text in ["PK", "FK", "UK", "Ya", "Tidak", "LOW", "MEDIUM", "HIGH", "OPEN", "RESOLVED"]) else "left"
+            align = "center" if (c_idx == 0 or cell_text in ["PK", "FK", "UK", "Ya", "Tidak", "LOW", "MEDIUM", "HIGH", "OPEN", "RESOLVED", "1 : N", "N : 1"]) else "left"
             cells += f"""<w:tc>
   <w:tcPr>
     <w:tcW w:w="{w}" w:type="dxa"/>
@@ -215,6 +218,7 @@ def build_table(headers, rows, col_widths=None):
     <w:r>
       <w:rPr>
         <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
+        <w:color w:val="000000"/>
         <w:sz w:val="20"/>
       </w:rPr>
       <w:t>{xml_escape(cell_text)}</w:t>
@@ -228,11 +232,11 @@ def build_table(headers, rows, col_widths=None):
     <w:tblW w:w="9000" w:type="dxa"/>
     <w:jc w:val="center"/>
     <w:tblBorders>
-      <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
-      <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+      <w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/>
+      <w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/>
       <w:left w:val="none"/>
       <w:right w:val="none"/>
-      <w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
+      <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
       <w:insideV w:val="none"/>
     </w:tblBorders>
   </w:tblPr>
@@ -250,22 +254,104 @@ def generate_report_xml():
     # BAB I: ERD & DATA DICTIONARY
     # ==========================================
     parts.append(p_chapter_title("BAB I. ENTITY RELATIONSHIP DIAGRAM (ERD) & DATA DICTIONARY"))
-    parts.append(p_h1("1.1 Gambaran Umum Model Data & Kardinalitas Entitas"))
-    parts.append(p_normal("Basis data CargoTrace dirancang menggunakan prinsip Third Normal Form (3NF) guna menjamin konsistensi, eliminasi redundansi data kargo, dan penegakan integritas referensial antar entitas. Arsitektur sistem berpusat pada entitas Shipment (Pengiriman) yang menghubungkan pemilik kargo (Customer), perusahaan maskapai pengangkut (Carrier), titik asal dan tujuan (Locations), rincian manifes kargo (Shipment Items), rekam jejak telemetri GPS historis (Tracking Events), serta insiden gangguan operasional (Shipment Exceptions)."))
-    parts.append(p_normal("Hubungan kardinalitas utama antar entitas adalah sebagai berikut:"))
-    parts.append(p_bullet("Users ke Shipments (1 : N)", "Satu pengguna dengan role customer dapat memiliki banyak pesanan pengiriman kargo, tetapi setiap pengiriman secara eksklusif dimiliki oleh tepat satu customer ID untuk keperluan isolasi data."))
-    parts.append(p_bullet("Carriers ke Shipments (1 : N)", "Satu maskapai pelayaran (seperti Maersk, MSC, Evergreen, CMA CGM) mengangkut banyak pengiriman kontainer."))
-    parts.append(p_bullet("Locations ke Shipments (1 : N ganda)", "Entitas pengiriman memiliki dua relasi foreign key terpisah ke tabel locations, yaitu origin_id (pelabuhan muat/Port of Loading) dan destination_id (pelabuhan bongkar/Port of Discharge)."))
-    parts.append(p_bullet("Shipments ke Tracking Events (1 : N)", "Satu pengiriman memiliki serangkaian checkpoint kronologis yang mencatat pergerakan geografis kontainer secara berurutan waktu (event_time ASC)."))
-    parts.append(p_bullet("Shipments ke Shipment Exceptions (1 : N)", "Satu pengiriman dapat mengalami satu atau lebih insiden pengecualian (seperti cuaca buruk, karantina, atau penahanan bea cukai) yang berdampak pada penambahan estimasi waktu kedatangan."))
-    parts.append(p_bullet("Shipments ke Shipment Items (1 : N)", "Satu kargo koli dapat memuat beberapa rincian item komoditas beserta kode HS Code dan berat per item."))
-    parts.append(p_bullet("Users ke Audit Logs (1 : N)", "Setiap aksi manipulasi data penting dicatat secara permanen untuk audit forensik dengan menyimpan snapshot old_values dan new_values."))
+    parts.append(p_h1("1.1 Rancangan Konseptual & Diagram Visual ERD"))
+    parts.append(p_normal("Basis data CargoTrace dirancang mengikuti standar normalisasi Third Normal Form (3NF) guna memastikan efisiensi penyimpanan, eliminasi redundansi data, serta penjaminan integritas referensial antar entitas logistik global. Arsitektur data berfokus pada pelacakan siklus hidup pengiriman internasional (Shipment) yang menghubungkan delapan entitas fungsional:"))
+    parts.append(p_bullet("Entitas Induk Autentikasi (Users)", "Menampung kredensial login, peran hak akses (Admin, Operator, Customer), serta perusahaan pemilik barang."))
+    parts.append(p_bullet("Entitas Mitra Maritim (Carriers & Locations)", "Carriers menyimpan daftar maskapai pelayaran dengan Standard Carrier Alpha Code (SCAC); Locations menyimpan simpul pelabuhan dunia lengkap dengan kode UN/LOCODE dan koordinat GPS presisi."))
+    parts.append(p_bullet("Entitas Transaksional Inti (Shipments)", "Menjadi jangkar relasi utama yang menghubungkan customer, carrier, pelabuhan muat (origin), dan pelabuhan tujuan (destination)."))
+    parts.append(p_bullet("Entitas Riwayat Historis (Tracking Events & Exceptions)", "Tracking Events merekam jejak telemetri checkpoint secara kronologis; Exceptions mendokumentasikan insiden gangguan perjalanan (cuaca, pabean, dokumen) beserta dampaknya terhadap penambahan waktu kedatangan (ETA)."))
+    parts.append(p_bullet("Entitas Manifes & Audit (Shipment Items & Audit Logs)", "Shipment Items memuat rincian fisik komoditas dan kode HS; Audit Logs menjamin rekam jejak forensik tak terhapus terhadap setiap perubahan data."))
+
+    parts.append(p_normal("Diagram visual Entity Relationship Diagram (ERD) dan relasi kardinalitas antar entitas digambarkan sebagai berikut:"))
+
+    erd_box = """===================================================================================================
+                   CARGOTRACE - ENTITY RELATIONSHIP DIAGRAM (ERD) ARCHITECTURE
+===================================================================================================
+
+      +-------------------------+                           +-------------------------+
+      |          USERS          |                           |        CARRIERS         |
+      +-------------------------+                           +-------------------------+
+      | PK | id                 |                           | PK | id                 |
+      | UK | email              |                           | UK | scac_code          |
+      |    | name               |                           |    | name               |
+      |    | password           |                           |    | contact_phone/email|
+      |    | role (ADM/OPR/CST) |                           |    | is_active          |
+      |    | company_name       |                           +-------------------------+
+      +-------------------------+                                        |
+                   |                                                     | 1:N
+                   | 1:N (Places Booking)                                | (Transports)
+                   |                                                     v
+                   |         +----------------------------------------------------+
+                   +-------->|                     SHIPMENTS                      |<-------+
+                             +----------------------------------------------------+        | 1:N ganda
+                             | PK | id                                            |        | (Origin /
+                             | UK | shipment_number (CT-2024-XXXX)                |        |  Destination)
+                             | FK | customer_id -----------------> users.id       |        |
+                             | FK | carrier_id ------------------> carriers.id    |        |
+                             | FK | origin_id -------------------> locations.id   |        |
+                             | FK | destination_id --------------> locations.id   |        |
+                             |    | cargo_type, total_weight_kg, total_volume_cbm |        |
+                             |    | expected_departure, expected_arrival (Init ETA|        |
+                             |    | estimated_arrival (Adjusted ETA via engine)   |        |
+                             |    | current_status (BOOKED -> DELIVERED)          |        |
+                             |    | is_delayed, delay_hours, delay_severity       |        |
+                             |    | deleted_at (Soft Delete Support)              |        |
+                             +----------------------------------------------------+        |
+                               | 1:N             | 1:N               | 1:N                 |
+                               | (Contains)      | (Logs History)    | (Experiences)       |
+                               v                 v                   v                     |
+      +-------------------------+  +----------------------+  +-------------------------+   |
+      |     SHIPMENT_ITEMS      |  |   TRACKING_EVENTS    |  |   SHIPMENT_EXCEPTIONS   |   |
+      +-------------------------+  +----------------------+  +-------------------------+   |
+      | PK | id                 |  | PK | id                  | PK | id                 |   |
+      | FK | shipment_id        |  | FK | shipment_id         | FK | shipment_id        |   |
+      |    | item_description   |  | FK | location_id --------| FK | tracking_event_id  |   |
+      |    | quantity           |  |    | event_type          |    | exception_type     |   |
+      |    | weight_kg          |  |    | event_time (UTC)    |    | severity (L/M/H)   |   |
+      |    | hs_code            |  |    | latitude, longitude |    | status (OPEN/RES)  |   |
+      +-------------------------+  |    | notes, is_exception |    | delay_hours        |   |
+                                   +----------------------+    |    | resolution_notes   |   |
+                                              |                +-------------------------+   |
+                                              | N:1                                          |
+                                              v                                              |
+      +-------------------------+  +----------------------------------------------------+    |
+      |       AUDIT_LOGS        |  |                     LOCATIONS                      |----+
+      +-------------------------+  +----------------------------------------------------+
+      | PK | id                 |  | PK | id                                            |
+      | FK | user_id            |  | UK | un_locode (IDTPP, NLRTM, USLAX, SGSIN)        |
+      |    | action (CRUD)      |  |    | name (Port of Tanjung Priok, Rotterdam, etc.) |
+      |    | auditable_type     |  |    | city, country                                 |
+      |    | auditable_id       |  |    | latitude, longitude (GIS Mapping Coordinates) |
+      |    | old_values (JSON)  |  |    | type (SEA_PORT, AIR_PORT, INLAND_HUB)         |
+      |    | new_values (JSON)  |  +----------------------------------------------------+
+      |    | ip_address         |
+      +-------------------------+
+==================================================================================================="""
+    parts.append(p_code_box(erd_box))
+
+    parts.append(p_h2("Tabel Matriks Relasi Antar-Entitas & Integritas Referensial"))
+    parts.append(p_normal("Tabel berikut merangkum seluruh kardinalitas relasi, kunci asing (*Foreign Key*), serta aksi penegakan integritas referensial pada basis data:"))
+    
+    rel_headers = ["Tabel Asal", "Relasi", "Tabel Target", "Foreign Key", "On Delete", "Aturan & Fungsi Bisnis"]
+    rel_rows = [
+        ["users", "1 : N", "shipments", "customer_id", "RESTRICT", "Satu customer memiliki banyak booking kargo; user tidak boleh dihapus jika masih memiliki shipment aktif."],
+        ["carriers", "1 : N", "shipments", "carrier_id", "RESTRICT", "Satu carrier mengangkut banyak kargo; carrier tidak dapat dihapus jika terkait manifes aktif."],
+        ["locations", "1 : N", "shipments (Origin)", "origin_id", "RESTRICT", "Menentukan pelabuhan muat kargo (Port of Loading)."],
+        ["locations", "1 : N", "shipments (Dest)", "destination_id", "RESTRICT", "Menentukan pelabuhan bongkar kargo (Port of Discharge)."],
+        ["shipments", "1 : N", "tracking_events", "shipment_id", "CASCADE", "Checkpoint pelayaran terhapus otomatis jika shipment dihapus permanen oleh admin."],
+        ["shipments", "1 : N", "shipment_exceptions", "shipment_id", "CASCADE", "Riwayat kendala terikat langsung dengan entitas pengiriman kargo terkait."],
+        ["shipments", "1 : N", "shipment_items", "shipment_id", "CASCADE", "Item manifes fisik komoditas kargo di dalam kontainer terkait."],
+        ["locations", "1 : N", "tracking_events", "location_id", "SET NULL", "Opsional; mencatat pelabuhan tempat checkpoint berlangsung jika berada di darat."],
+        ["tracking_events", "1 : 1", "shipment_exceptions", "tracking_event_id", "SET NULL", "Menghubungkan insiden gangguan dengan checkpoint koordinat saat insiden terdeteksi."],
+        ["users", "1 : N", "audit_logs", "user_id", "SET NULL", "Mencatat jejak forensik perubahan data; ID dipertahankan meskipun user dinonaktifkan."]
+    ]
+    parts.append(build_table(rel_headers, rel_rows, ["1200", "700", "1500", "1400", "1100", "3100"]))
 
     parts.append(p_h1("1.2 Kamus Data Lengkap (Data Dictionary)"))
     parts.append(p_normal("Berikut adalah spesifikasi teknis kamus data (data dictionary) untuk kedelapan tabel basis data yang didefinisikan dalam berkas migrasi Laravel:"))
 
     # Tabel 1: Users
-    parts.append(p_h2("Tabel 1: users (Akun Pengguna & Hak Akses)"))
+    parts.append(p_h2("Tabel 1: users (Akun Pengguna & Hak Akses RBAC)"))
     u_headers = ["Nama Kolom", "Tipe Data", "Kunci", "Null?", "Deskripsi Fungsi"]
     u_rows = [
         ["id", "BIGINT UNSIGNED", "PK", "Tidak", "Identifier unik pengguna (auto-increment)"],
@@ -286,7 +372,7 @@ def generate_report_xml():
     c_rows = [
         ["id", "BIGINT UNSIGNED", "PK", "Tidak", "Identifier unik maskapai pengangkut"],
         ["name", "VARCHAR(255)", "-", "Tidak", "Nama komersial maskapai (contoh: Maersk Line, MSC)"],
-        ["scac_code", "VARCHAR(10)", "UK", "Tidak", "Standard Carrier Alpha Code internasional (4 huruf)"],
+        ["scac_code", "VARCHAR(10)", "UK", "Tidak", "Standard Carrier Alpha Code internasional (4 huruf unik)"],
         ["contact_phone", "VARCHAR(50)", "-", "Ya", "Nomor hotline operasional dispatching"],
         ["contact_email", "VARCHAR(255)", "-", "Ya", "Email koordinasi manifes dan booking"],
         ["website", "VARCHAR(255)", "-", "Ya", "Portal resmi pelacakan kontainer kapal"],
@@ -384,6 +470,12 @@ def generate_report_xml():
         ["audit_logs", "ip_address, user_agent", "VARCHAR", "Jejak forensik perangkat dan alamat jaringan pengguna"]
     ]
     parts.append(build_table(si_headers, si_rows, ["1800", "2200", "1500", "3500"]))
+
+    parts.append(p_h1("1.3 Keputusan Desain & Optimasi Basis Data"))
+    parts.append(p_normal("Beberapa keputusan rekayasa basis data penting yang diterapkan pada skema CargoTrace mencakup:"))
+    parts.append(p_bullet("Penerapan Soft Delete pada shipments", "Menghindari hilangnya data kargo secara permanen akibat kesalahan klik operator. Data kargo yang dihapus tetap tersimpan dengan stempel waktu deleted_at sehingga dapat dipulihkan atau diaudit kapan saja."))
+    parts.append(p_bullet("Pengindeksan Kolom Kueri Kritis", "Kolom shipment_number, scac_code, dan un_locode diberikan indeks unik (UNIQUE INDEX) untuk pencarian instan berkecepatan O(1). Kolom koordinat latitude dan longitude diindeks untuk mendukung kalkulasi jarak spasial."))
+    parts.append(p_bullet("Pemisahan Checkpoint Historis", "Alih-alih memperbarui satu kolom lokasi pada tabel shipments, riwayat lokasi dipisah ke tabel tracking_events dengan relasi hasMany agar rekam jejak rute kontainer dari pelabuhan asal hingga tujuan tersimpan secara utuh dan kronologis."))
 
     # ==========================================
     # BAB II: ARCHITECTURE DIAGRAM & SYSTEM DESIGN
@@ -647,7 +739,6 @@ def generate_report_xml():
     return "\n".join(parts)
 
 def update_document_xml(src_xml, new_content_xml):
-    # Register namespaces to preserve prefixes
     ET.register_namespace('w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main')
     ET.register_namespace('r', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships')
     ET.register_namespace('m', 'http://schemas.openxmlformats.org/officeDocument/2006/math')
@@ -660,13 +751,13 @@ def update_document_xml(src_xml, new_content_xml):
     ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
     body = root.find('w:body', ns)
     
-    # 1. Update Title in Paragraph 0
+    # 1. Update Title in Paragraph 0 (All Black 000000)
     p0 = body[0]
     for r in list(p0.findall('w:r', ns)):
         p0.remove(r)
     
-    t_elem1 = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>DOKUMENTASI TEKNIS (TECHNICAL DOCUMENTATION)</w:t></w:r>')
-    t_elem2 = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:br/><w:rPr><w:b/><w:color w:val="0284C7"/><w:sz w:val="32"/></w:rPr><w:t>CARGOTRACE: GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</w:t></w:r>')
+    t_elem1 = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="28"/></w:rPr><w:t>DOKUMENTASI TEKNIS (TECHNICAL DOCUMENTATION)</w:t></w:r>')
+    t_elem2 = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:br/><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="32"/></w:rPr><w:t>CARGOTRACE: GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</w:t></w:r>')
     p0.append(t_elem1)
     p0.append(t_elem2)
         
@@ -674,8 +765,15 @@ def update_document_xml(src_xml, new_content_xml):
     p3 = body[3]
     for r in list(p3.findall('w:r', ns)):
         p3.remove(r)
-    c_elem = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>PEMROGRAMAN WEB 2</w:t></w:r>')
+    c_elem = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="26"/></w:rPr><w:t>PEMROGRAMAN WEB 2</w:t></w:r>')
     p3.append(c_elem)
+
+    # 3. Update Lecturer in Paragraph 8 to: MUHAMMAD IKHWANI, S. Pd.I., M.Sc
+    p8 = body[8]
+    for r in list(p8.findall('w:r', ns)):
+        p8.remove(r)
+    lec_elem = ET.fromstring('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="24"/></w:rPr><w:t>MUHAMMAD IKHWANI, S. Pd.I., M.Sc</w:t></w:r>')
+    p8.append(lec_elem)
         
     # Remove sectPr temporarily so it stays at the very end
     sectPr = body.find('w:sectPr', ns)
@@ -697,9 +795,8 @@ def main():
     print("Reading source DOCX...")
     with zipfile.ZipFile(SRC_DOCX, 'r') as zin:
         src_doc_xml = zin.read('word/document.xml').decode('utf-8')
-        all_entries = zin.infolist()
         
-    print("Generating comprehensive Technical Documentation XML...")
+    print("Generating comprehensive Technical Documentation XML with black text and upgraded ERD...")
     new_content_xml = generate_report_xml()
     
     print("Updating document.xml...")
