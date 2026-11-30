@@ -7,6 +7,7 @@ SRC_DOCX = r"C:\Users\USER\.gemini\antigravity\brain\9ac3ea3c-7d0d-4346-b187-268
 OUT_DIR = r"C:\Users\USER\.gemini\antigravity\scratch\cargotrace"
 OUT_DOCX = os.path.join(OUT_DIR, "Laporan_Technical_Documentation_CargoTrace.docx")
 OUT_ROOT_DOCX = r"C:\Users\USER\.gemini\antigravity\scratch\Laporan_Technical_Documentation_CargoTrace.docx"
+ERD_PNG_PATH = r"C:\Users\USER\.gemini\antigravity\scratch\cargotrace\erd_diagram.png"
 
 def xml_escape(val):
     if val is None:
@@ -144,6 +145,64 @@ def p_bullet(label, desc=""):
   {desc_xml}
 </w:p>"""
 
+def p_image_erd():
+    # Width: 5760000 (approx 6.3 inches), Height: 4140000 (approx 4.5 inches)
+    return """<w:p>
+  <w:pPr>
+    <w:jc w:val="center"/>
+    <w:spacing w:before="240" w:after="80"/>
+  </w:pPr>
+  <w:r>
+    <w:drawing>
+      <wp:inline distT="0" distB="0" distL="0" distR="0">
+        <wp:extent cx="5760000" cy="4140000"/>
+        <wp:effectExtent l="0" t="0" r="0" b="0"/>
+        <wp:docPr id="100" name="ERD Diagram"/>
+        <wp:cNvGraphicFramePr>
+          <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+        </wp:cNvGraphicFramePr>
+        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+          <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+            <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:nvPicPr>
+                <pic:cNvPr id="100" name="erd_diagram.png"/>
+                <pic:cNvPicPr/>
+              </pic:nvPicPr>
+              <pic:blipFill>
+                <a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId99"/>
+                <a:stretch><a:fillRect/></a:stretch>
+              </pic:blipFill>
+              <pic:spPr>
+                <a:xfrm>
+                  <a:off x="0" y="0"/>
+                  <a:ext cx="5760000" cy="4140000"/>
+                </a:xfrm>
+                <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+              </pic:spPr>
+            </pic:pic>
+          </a:graphicData>
+        </a:graphic>
+      </wp:inline>
+    </w:drawing>
+  </w:r>
+</w:p>
+<w:p>
+  <w:pPr>
+    <w:jc w:val="center"/>
+    <w:spacing w:before="60" w:after="200"/>
+  </w:pPr>
+  <w:r>
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>
+      <w:i/>
+      <w:b/>
+      <w:color w:val="000000"/>
+      <w:sz w:val="20"/>
+    </w:rPr>
+    <w:t>Gambar 1.1 Diagram Entity Relationship (ERD) Model Relasional Basis Data CargoTrace</w:t>
+  </w:r>
+</w:p>"""
+
 def p_code_box(code_text):
     lines = code_text.strip().split("\n")
     p_xmls = []
@@ -262,72 +321,10 @@ def generate_report_xml():
     parts.append(p_bullet("Entitas Riwayat Historis (Tracking Events & Exceptions)", "Tracking Events merekam jejak telemetri checkpoint secara kronologis; Exceptions mendokumentasikan insiden gangguan perjalanan (cuaca, pabean, dokumen) beserta dampaknya terhadap penambahan waktu kedatangan (ETA)."))
     parts.append(p_bullet("Entitas Manifes & Audit (Shipment Items & Audit Logs)", "Shipment Items memuat rincian fisik komoditas dan kode HS; Audit Logs menjamin rekam jejak forensik tak terhapus terhadap setiap perubahan data."))
 
-    parts.append(p_normal("Diagram visual Entity Relationship Diagram (ERD) dan relasi kardinalitas antar entitas digambarkan sebagai berikut:"))
+    parts.append(p_normal("Berikut adalah diagram visual Entity Relationship Diagram (ERD) sistem pelacakan kargo global CargoTrace yang memperlihatkan relasi antar-tabel secara grafis:"))
 
-    erd_box = """===================================================================================================
-                   CARGOTRACE - ENTITY RELATIONSHIP DIAGRAM (ERD) ARCHITECTURE
-===================================================================================================
-
-      +-------------------------+                           +-------------------------+
-      |          USERS          |                           |        CARRIERS         |
-      +-------------------------+                           +-------------------------+
-      | PK | id                 |                           | PK | id                 |
-      | UK | email              |                           | UK | scac_code          |
-      |    | name               |                           |    | name               |
-      |    | password           |                           |    | contact_phone/email|
-      |    | role (ADM/OPR/CST) |                           |    | is_active          |
-      |    | company_name       |                           +-------------------------+
-      +-------------------------+                                        |
-                   |                                                     | 1:N
-                   | 1:N (Places Booking)                                | (Transports)
-                   |                                                     v
-                   |         +----------------------------------------------------+
-                   +-------->|                     SHIPMENTS                      |<-------+
-                             +----------------------------------------------------+        | 1:N ganda
-                             | PK | id                                            |        | (Origin /
-                             | UK | shipment_number (CT-2024-XXXX)                |        |  Destination)
-                             | FK | customer_id -----------------> users.id       |        |
-                             | FK | carrier_id ------------------> carriers.id    |        |
-                             | FK | origin_id -------------------> locations.id   |        |
-                             | FK | destination_id --------------> locations.id   |        |
-                             |    | cargo_type, total_weight_kg, total_volume_cbm |        |
-                             |    | expected_departure, expected_arrival (Init ETA|        |
-                             |    | estimated_arrival (Adjusted ETA via engine)   |        |
-                             |    | current_status (BOOKED -> DELIVERED)          |        |
-                             |    | is_delayed, delay_hours, delay_severity       |        |
-                             |    | deleted_at (Soft Delete Support)              |        |
-                             +----------------------------------------------------+        |
-                               | 1:N             | 1:N               | 1:N                 |
-                               | (Contains)      | (Logs History)    | (Experiences)       |
-                               v                 v                   v                     |
-      +-------------------------+  +----------------------+  +-------------------------+   |
-      |     SHIPMENT_ITEMS      |  |   TRACKING_EVENTS    |  |   SHIPMENT_EXCEPTIONS   |   |
-      +-------------------------+  +----------------------+  +-------------------------+   |
-      | PK | id                 |  | PK | id                  | PK | id                 |   |
-      | FK | shipment_id        |  | FK | shipment_id         | FK | shipment_id        |   |
-      |    | item_description   |  | FK | location_id --------| FK | tracking_event_id  |   |
-      |    | quantity           |  |    | event_type          |    | exception_type     |   |
-      |    | weight_kg          |  |    | event_time (UTC)    |    | severity (L/M/H)   |   |
-      |    | hs_code            |  |    | latitude, longitude |    | status (OPEN/RES)  |   |
-      +-------------------------+  |    | notes, is_exception |    | delay_hours        |   |
-                                   +----------------------+    |    | resolution_notes   |   |
-                                              |                +-------------------------+   |
-                                              | N:1                                          |
-                                              v                                              |
-      +-------------------------+  +----------------------------------------------------+    |
-      |       AUDIT_LOGS        |  |                     LOCATIONS                      |----+
-      +-------------------------+  +----------------------------------------------------+
-      | PK | id                 |  | PK | id                                            |
-      | FK | user_id            |  | UK | un_locode (IDTPP, NLRTM, USLAX, SGSIN)        |
-      |    | action (CRUD)      |  |    | name (Port of Tanjung Priok, Rotterdam, etc.) |
-      |    | auditable_type     |  |    | city, country                                 |
-      |    | auditable_id       |  |    | latitude, longitude (GIS Mapping Coordinates) |
-      |    | old_values (JSON)  |  |    | type (SEA_PORT, AIR_PORT, INLAND_HUB)         |
-      |    | new_values (JSON)  |  +----------------------------------------------------+
-      |    | ip_address         |
-      +-------------------------+
-==================================================================================================="""
-    parts.append(p_code_box(erd_box))
+    # EMBED ACTUAL PNG IMAGE OF ERD HERE
+    parts.append(p_image_erd())
 
     parts.append(p_h2("Tabel Matriks Relasi Antar-Entitas & Integritas Referensial"))
     parts.append(p_normal("Tabel berikut merangkum seluruh kardinalitas relasi, kunci asing (*Foreign Key*), serta aksi penegakan integritas referensial pada basis data:"))
@@ -744,6 +741,8 @@ def update_document_xml(src_xml, new_content_xml):
     ET.register_namespace('m', 'http://schemas.openxmlformats.org/officeDocument/2006/math')
     ET.register_namespace('v', 'urn:schemas-microsoft-com:vml')
     ET.register_namespace('wp', 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing')
+    ET.register_namespace('a', 'http://schemas.openxmlformats.org/drawingml/2006/main')
+    ET.register_namespace('pic', 'http://schemas.openxmlformats.org/drawingml/2006/picture')
     ET.register_namespace('w14', 'http://schemas.microsoft.com/office/word/2010/wordml')
     ET.register_namespace('w15', 'http://schemas.microsoft.com/office/word/2012/wordml')
 
@@ -781,7 +780,13 @@ def update_document_xml(src_xml, new_content_xml):
         body.remove(sectPr)
         
     # Parse new_content_xml into elements
-    wrapped = f'<wrapper xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">{new_content_xml}</wrapper>'
+    wrapped = f'''<wrapper xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                         xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+                         xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+                         xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"
+                         xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+{new_content_xml}
+</wrapper>'''
     wrap_elem = ET.fromstring(wrapped)
     for child in wrap_elem:
         body.append(child)
@@ -791,28 +796,58 @@ def update_document_xml(src_xml, new_content_xml):
     
     return ET.tostring(root, encoding='utf-8', xml_declaration=True)
 
+def update_rels_xml(src_rels_xml):
+    # Add relationship for rId99 -> media/erd_diagram.png
+    root = ET.fromstring(src_rels_xml)
+    rel_type = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+    
+    # Check if rId99 already exists
+    exists = False
+    for child in root:
+        if child.attrib.get('Id') == 'rId99':
+            exists = True
+            break
+            
+    if not exists:
+        new_rel = ET.SubElement(root, '{http://schemas.openxmlformats.org/package/2006/relationships}Relationship')
+        new_rel.attrib['Id'] = 'rId99'
+        new_rel.attrib['Type'] = rel_type
+        new_rel.attrib['Target'] = 'media/erd_diagram.png'
+        
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+
 def main():
     print("Reading source DOCX...")
     with zipfile.ZipFile(SRC_DOCX, 'r') as zin:
         src_doc_xml = zin.read('word/document.xml').decode('utf-8')
+        src_rels_xml = zin.read('word/_rels/document.xml.rels').decode('utf-8')
         
-    print("Generating comprehensive Technical Documentation XML with black text and upgraded ERD...")
+    print("Generating comprehensive Technical Documentation XML with black text and embedded ERD image...")
     new_content_xml = generate_report_xml()
     
-    print("Updating document.xml...")
+    print("Updating document.xml and rels.xml...")
     final_doc_xml = update_document_xml(src_doc_xml, new_content_xml)
+    final_rels_xml = update_rels_xml(src_rels_xml)
     
+    with open(ERD_PNG_PATH, 'rb') as f:
+        erd_png_bytes = f.read()
+        
     os.makedirs(OUT_DIR, exist_ok=True)
     print(f"Packaging output DOCX to {OUT_DOCX}...")
     with zipfile.ZipFile(SRC_DOCX, 'r') as zin, zipfile.ZipFile(OUT_DOCX, 'w') as zout:
         for item in zin.infolist():
             if item.filename == 'word/document.xml':
                 zout.writestr(item, final_doc_xml)
+            elif item.filename == 'word/_rels/document.xml.rels':
+                zout.writestr(item, final_rels_xml)
             else:
                 zout.writestr(item, zin.read(item.filename))
+        
+        # Add the ERD image into the zip
+        zout.writestr('word/media/erd_diagram.png', erd_png_bytes)
                 
     shutil.copyfile(OUT_DOCX, OUT_ROOT_DOCX)
-    print("Report generated successfully!")
+    print("Report generated successfully with visual ERD image!")
     print(f"Output 1: {OUT_DOCX} (Size: {os.path.getsize(OUT_DOCX)} bytes)")
     print(f"Output 2: {OUT_ROOT_DOCX} (Size: {os.path.getsize(OUT_ROOT_DOCX)} bytes)")
 
