@@ -1,7 +1,7 @@
 Add-Type -AssemblyName System.Drawing
 
 $width = 1650
-$height = 1180
+$height = 1220
 $bmp = New-Object System.Drawing.Bitmap $width, $height
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 
@@ -13,8 +13,8 @@ $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQuality
 $bgBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
 $g.FillRectangle($bgBrush, 0, 0, $width, $height)
 
-# Elegant double border
-$borderPen1 = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(15, 23, 42), 3) # dark navy/black
+# Double border
+$borderPen1 = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(15, 23, 42), 3)
 $g.DrawRectangle($borderPen1, 20, 20, $width - 40, $height - 40)
 $borderPen2 = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(226, 232, 240), 1)
 $g.DrawRectangle($borderPen2, 26, 26, $width - 52, $height - 52)
@@ -22,7 +22,7 @@ $g.DrawRectangle($borderPen2, 26, 26, $width - 52, $height - 52)
 # Fonts
 $fontTitle = New-Object System.Drawing.Font("Arial", 22, [System.Drawing.FontStyle]::Bold)
 $fontSub = New-Object System.Drawing.Font("Arial", 11.5, [System.Drawing.FontStyle]::Regular)
-$fontCardHeader = New-Object System.Drawing.Font("Arial", 12, [System.Drawing.FontStyle]::Bold)
+$fontCardHeader = New-Object System.Drawing.Font("Arial", 11.5, [System.Drawing.FontStyle]::Bold)
 $fontBadge = New-Object System.Drawing.Font("Arial", 8.5, [System.Drawing.FontStyle]::Bold)
 $fontField = New-Object System.Drawing.Font("Arial", 9.5, [System.Drawing.FontStyle]::Regular)
 $fontType = New-Object System.Drawing.Font("Consolas", 8.5, [System.Drawing.FontStyle]::Regular)
@@ -32,9 +32,8 @@ $fontRel = New-Object System.Drawing.Font("Arial", 9.5, [System.Drawing.FontStyl
 $brushBlack = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(15, 23, 42))
 $brushSlate = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(71, 85, 105))
 $g.DrawString("CARGOTRACE - ENTITY RELATIONSHIP DIAGRAM (ERD)", $fontTitle, $brushBlack, 50, 42)
-$g.DrawString("Model Relasional Basis Data Logistik Global (Third Normal Form - 3NF)", $fontSub, $brushSlate, 52, 78)
+$g.DrawString("Model Relasional Basis Data Logistik Global (9 Entitas Utama & Kardinalitas 3NF)", $fontSub, $brushSlate, 52, 78)
 
-# Function to draw an Entity Card
 function Draw-TableCard {
     param(
         $g,
@@ -46,50 +45,42 @@ function Draw-TableCard {
         [string]$headerColorHex
     )
     
-    $lineHeight = 24
-    $headerHeight = 34
-    $cardHeight = $headerHeight + ($fields.Count * $lineHeight) + 12
+    $lineHeight = 23
+    $headerHeight = 32
+    $cardHeight = $headerHeight + ($fields.Count * $lineHeight) + 10
     
-    # Shadow
     $shadowBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(25, 0, 0, 0))
     $g.FillRectangle($shadowBrush, $x + 4, $y + 4, $w, $cardHeight)
     
-    # White Card Body
     $cardBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
     $g.FillRectangle($cardBg, $x, $y, $w, $cardHeight)
     
-    # Header Banner
     $hdrColor = [System.Drawing.ColorTranslator]::FromHtml($headerColorHex)
     $hdrBrush = New-Object System.Drawing.SolidBrush ($hdrColor)
     $g.FillRectangle($hdrBrush, $x, $y, $w, $headerHeight)
     
-    # Header Text
     $whiteBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-    $g.DrawString($tableName, $fontCardHeader, $whiteBrush, $x + 12, $y + 7)
+    $g.DrawString($tableName, $fontCardHeader, $whiteBrush, $x + 12, $y + 6)
     
-    # Card Outer Border
     $cPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(148, 163, 184), 1.5)
     $g.DrawRectangle($cPen, $x, $y, $w, $cardHeight)
     
-    # Fields
-    $curY = $y + $headerHeight + 6
-    $fBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(15, 23, 42)) # black text
-    $tBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(100, 116, 139)) # slate text
+    $curY = $y + $headerHeight + 5
+    $fBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(15, 23, 42))
+    $tBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(100, 116, 139))
     
-    # Badge Brushes
-    $pkBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(254, 243, 199)) # amber-100
-    $pkText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(180, 83, 9)) # amber-700
-    $fkBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(224, 242, 254)) # sky-100
-    $fkText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(2, 132, 199)) # sky-600
-    $ukBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(243, 232, 255)) # purple-100
-    $ukText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(124, 58, 237)) # purple-600
+    $pkBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(254, 243, 199))
+    $pkText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(180, 83, 9))
+    $fkBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(224, 242, 254))
+    $fkText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(2, 132, 199))
+    $ukBg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(243, 232, 255))
+    $ukText = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(124, 58, 237))
 
     foreach ($f in $fields) {
         $keyTag = $f.Key
         $fName  = $f.Name
         $fType  = $f.Type
         
-        # Draw Key Badge
         if ($keyTag -eq "PK") {
             $g.FillRectangle($pkBg, $x + 10, $curY + 2, 22, 16)
             $g.DrawString("PK", $fontBadge, $pkText, $x + 13, $curY + 3)
@@ -101,14 +92,11 @@ function Draw-TableCard {
             $g.DrawString("UK", $fontBadge, $ukText, $x + 13, $curY + 3)
         }
         
-        # Field Name
         $g.DrawString($fName, $fontField, $fBrush, $x + 38, $curY + 2)
         
-        # Data Type (Right aligned)
         $typeSize = $g.MeasureString($fType, $fontType)
         $g.DrawString($fType, $fontType, $tBrush, ($x + $w - $typeSize.Width - 12), $curY + 3)
         
-        # Subtle horizontal divider
         $divPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(241, 245, 249), 1)
         $g.DrawLine($divPen, $x + 8, $curY + $lineHeight - 2, $x + $w - 8, $curY + $lineHeight - 2)
         
@@ -118,7 +106,6 @@ function Draw-TableCard {
     return [PSCustomObject]@{ X = $x; Y = $y; Width = $w; Height = $cardHeight }
 }
 
-# Connector drawing helper
 function Draw-Connector {
     param(
         $g,
@@ -134,7 +121,6 @@ function Draw-Connector {
     $pen = New-Object System.Drawing.Pen ($c, 2.5)
     $brush = New-Object System.Drawing.SolidBrush ($c)
     
-    # Path
     if ($p1x -eq $p2x -or $p1y -eq $p2y) {
         $g.DrawLine($pen, $p1x, $p1y, $p2x, $p2y)
     } else {
@@ -144,12 +130,9 @@ function Draw-Connector {
         $g.DrawLine($pen, $midX, $p2y, $p2x, $p2y)
     }
     
-    # Circle anchor at start (1 side)
     $g.FillEllipse($brush, $p1x - 4, $p1y - 4, 8, 8)
-    # Circle anchor at end (N side)
     $g.FillEllipse($brush, $p2x - 5, $p2y - 5, 10, 10)
     
-    # Label Box
     if ($label) {
         $lblX = [int](($p1x + $p2x) / 2) - 16
         $lblY = [int](($p1y + $p2y) / 2) - 10
@@ -161,7 +144,6 @@ function Draw-Connector {
     }
 }
 
-# 1. USERS
 $usersFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="UK"; Name="email"; Type="VARCHAR(255)" },
@@ -169,45 +151,51 @@ $usersFields = @(
     [PSCustomObject]@{ Key="";   Name="password"; Type="VARCHAR(255)" },
     [PSCustomObject]@{ Key="";   Name="role"; Type="ENUM('admin',...)" },
     [PSCustomObject]@{ Key="";   Name="company_name"; Type="VARCHAR(255)" },
-    [PSCustomObject]@{ Key="";   Name="created_at"; Type="TIMESTAMP" }
+    [PSCustomObject]@{ Key="";   Name="phone"; Type="VARCHAR(50)" }
 )
 
-# 2. AUDIT LOGS
 $auditFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="user_id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="";   Name="action"; Type="VARCHAR(50)" },
-    [PSCustomObject]@{ Key="";   Name="auditable_type"; Type="VARCHAR(100)" },
-    [PSCustomObject]@{ Key="";   Name="auditable_id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="";   Name="action"; Type="VARCHAR(100)" },
+    [PSCustomObject]@{ Key="";   Name="entity_type"; Type="VARCHAR(100)" },
+    [PSCustomObject]@{ Key="";   Name="entity_id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="";   Name="old_values"; Type="JSON" },
     [PSCustomObject]@{ Key="";   Name="new_values"; Type="JSON" },
-    [PSCustomObject]@{ Key="";   Name="ip_address"; Type="VARCHAR(45)" },
-    [PSCustomObject]@{ Key="";   Name="created_at"; Type="TIMESTAMP" }
+    [PSCustomObject]@{ Key="";   Name="ip_address"; Type="VARCHAR(45)" }
 )
 
-# 3. CARRIERS
+$notifFields = @(
+    [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="FK"; Name="user_id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="FK"; Name="shipment_id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="";   Name="type"; Type="VARCHAR(50)" },
+    [PSCustomObject]@{ Key="";   Name="title"; Type="VARCHAR(255)" },
+    [PSCustomObject]@{ Key="";   Name="message"; Type="TEXT" },
+    [PSCustomObject]@{ Key="";   Name="is_read"; Type="BOOLEAN" }
+)
+
 $carriersFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="UK"; Name="scac_code"; Type="VARCHAR(10)" },
+    [PSCustomObject]@{ Key="UK"; Name="code"; Type="VARCHAR(20)" },
     [PSCustomObject]@{ Key="";   Name="name"; Type="VARCHAR(255)" },
-    [PSCustomObject]@{ Key="";   Name="contact_phone"; Type="VARCHAR(50)" },
+    [PSCustomObject]@{ Key="";   Name="service_type"; Type="ENUM" },
     [PSCustomObject]@{ Key="";   Name="contact_email"; Type="VARCHAR(255)" },
-    [PSCustomObject]@{ Key="";   Name="is_active"; Type="BOOLEAN" }
+    [PSCustomObject]@{ Key="";   Name="status"; Type="ENUM('ACTIVE',...)" }
 )
 
-# 4. LOCATIONS
 $locationsFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="UK"; Name="un_locode"; Type="VARCHAR(10)" },
+    [PSCustomObject]@{ Key="UK"; Name="code"; Type="VARCHAR(20)" },
     [PSCustomObject]@{ Key="";   Name="name"; Type="VARCHAR(255)" },
+    [PSCustomObject]@{ Key="";   Name="type"; Type="ENUM('PORT',...)" },
     [PSCustomObject]@{ Key="";   Name="city"; Type="VARCHAR(100)" },
     [PSCustomObject]@{ Key="";   Name="country"; Type="VARCHAR(100)" },
-    [PSCustomObject]@{ Key="";   Name="latitude"; Type="DECIMAL(10,7)" },
-    [PSCustomObject]@{ Key="";   Name="longitude"; Type="DECIMAL(10,7)" },
-    [PSCustomObject]@{ Key="";   Name="type"; Type="ENUM('SEA_PORT',...)" }
+    [PSCustomObject]@{ Key="";   Name="latitude"; Type="DECIMAL(10,6)" },
+    [PSCustomObject]@{ Key="";   Name="longitude"; Type="DECIMAL(10,6)" },
+    [PSCustomObject]@{ Key="";   Name="timezone"; Type="VARCHAR(50)" }
 )
 
-# 5. SHIPMENTS
 $shipmentsFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="UK"; Name="shipment_number"; Type="VARCHAR(50)" },
@@ -215,9 +203,10 @@ $shipmentsFields = @(
     [PSCustomObject]@{ Key="FK"; Name="carrier_id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="origin_id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="destination_id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="FK"; Name="current_location_id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="";   Name="cargo_type"; Type="VARCHAR(100)" },
     [PSCustomObject]@{ Key="";   Name="total_weight_kg"; Type="DECIMAL(12,2)" },
-    [PSCustomObject]@{ Key="";   Name="total_volume_cbm"; Type="DECIMAL(10,3)" },
+    [PSCustomObject]@{ Key="";   Name="total_volume_cbm"; Type="DECIMAL(10,2)" },
     [PSCustomObject]@{ Key="";   Name="expected_departure"; Type="DATETIME" },
     [PSCustomObject]@{ Key="";   Name="expected_arrival"; Type="DATETIME" },
     [PSCustomObject]@{ Key="";   Name="estimated_arrival"; Type="DATETIME" },
@@ -228,81 +217,97 @@ $shipmentsFields = @(
     [PSCustomObject]@{ Key="";   Name="deleted_at"; Type="TIMESTAMP" }
 )
 
-# 6. SHIPMENT ITEMS
 $itemsFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="shipment_id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="";   Name="item_description"; Type="VARCHAR(255)" },
+    [PSCustomObject]@{ Key="";   Name="item_name"; Type="VARCHAR(255)" },
     [PSCustomObject]@{ Key="";   Name="quantity"; Type="INT" },
     [PSCustomObject]@{ Key="";   Name="weight_kg"; Type="DECIMAL(10,2)" },
-    [PSCustomObject]@{ Key="";   Name="hs_code"; Type="VARCHAR(20)" }
+    [PSCustomObject]@{ Key="";   Name="hs_code"; Type="VARCHAR(30)" }
 )
 
-# 7. TRACKING EVENTS
 $eventsFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="shipment_id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="location_id"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="FK"; Name="created_by"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="";   Name="status"; Type="VARCHAR(50)" },
     [PSCustomObject]@{ Key="";   Name="event_type"; Type="VARCHAR(100)" },
-    [PSCustomObject]@{ Key="";   Name="event_time"; Type="DATETIME (UTC)" },
-    [PSCustomObject]@{ Key="";   Name="latitude"; Type="DECIMAL(10,7)" },
-    [PSCustomObject]@{ Key="";   Name="longitude"; Type="DECIMAL(10,7)" },
-    [PSCustomObject]@{ Key="";   Name="notes"; Type="TEXT" },
-    [PSCustomObject]@{ Key="";   Name="is_exception"; Type="BOOLEAN" }
+    [PSCustomObject]@{ Key="";   Name="location_name"; Type="VARCHAR(255)" },
+    [PSCustomObject]@{ Key="";   Name="latitude"; Type="DECIMAL(10,6)" },
+    [PSCustomObject]@{ Key="";   Name="longitude"; Type="DECIMAL(10,6)" },
+    [PSCustomObject]@{ Key="";   Name="is_exception"; Type="BOOLEAN" },
+    [PSCustomObject]@{ Key="";   Name="event_time"; Type="DATETIME" }
 )
 
-# 8. SHIPMENT EXCEPTIONS
 $exceptionsFields = @(
     [PSCustomObject]@{ Key="PK"; Name="id"; Type="BIGINT" },
     [PSCustomObject]@{ Key="FK"; Name="shipment_id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="FK"; Name="tracking_event_id"; Type="BIGINT" },
-    [PSCustomObject]@{ Key="";   Name="exception_type"; Type="VARCHAR(100)" },
+    [PSCustomObject]@{ Key="FK"; Name="reported_by"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="FK"; Name="resolved_by"; Type="BIGINT" },
+    [PSCustomObject]@{ Key="";   Name="exception_type"; Type="ENUM" },
     [PSCustomObject]@{ Key="";   Name="severity"; Type="ENUM('LOW',...)" },
     [PSCustomObject]@{ Key="";   Name="status"; Type="ENUM('OPEN',...)" },
-    [PSCustomObject]@{ Key="";   Name="delay_hours"; Type="DECIMAL(8,2)" },
-    [PSCustomObject]@{ Key="";   Name="description"; Type="TEXT" }
+    [PSCustomObject]@{ Key="";   Name="detected_at"; Type="DATETIME" },
+    [PSCustomObject]@{ Key="";   Name="resolved_at"; Type="DATETIME" }
 )
 
-# Draw All Cards with explicit Named Parameters
+# Draw All 9 Cards
 $cUsers      = Draw-TableCard -g $g -x 50   -y 125 -w 290 -tableName "USERS"               -fields $usersFields      -headerColorHex "#0F172A"
-$cAudit      = Draw-TableCard -g $g -x 50   -y 420 -w 290 -tableName "AUDIT_LOGS"          -fields $auditFields      -headerColorHex "#334155"
-$cShipments  = Draw-TableCard -g $g -x 420  -y 125 -w 390 -tableName "SHIPMENTS"           -fields $shipmentsFields  -headerColorHex "#0284C7"
-$cCarriers   = Draw-TableCard -g $g -x 880  -y 125 -w 320 -tableName "CARRIERS"            -fields $carriersFields   -headerColorHex "#0F172A"
-$cExceptions = Draw-TableCard -g $g -x 880  -y 390 -w 320 -tableName "SHIPMENT_EXCEPTIONS" -fields $exceptionsFields -headerColorHex "#DC2626"
-$cLocations  = Draw-TableCard -g $g -x 1270 -y 125 -w 330 -tableName "LOCATIONS"           -fields $locationsFields  -headerColorHex "#059669"
-$cItems      = Draw-TableCard -g $g -x 420  -y 720 -w 350 -tableName "SHIPMENT_ITEMS"      -fields $itemsFields      -headerColorHex "#475569"
-$cEvents     = Draw-TableCard -g $g -x 880  -y 720 -w 350 -tableName "TRACKING_EVENTS"     -fields $eventsFields     -headerColorHex "#0D9488"
+$cAudit      = Draw-TableCard -g $g -x 50   -y 390 -w 290 -tableName "AUDIT_LOGS"          -fields $auditFields      -headerColorHex "#334155"
+$cNotif      = Draw-TableCard -g $g -x 50   -y 690 -w 290 -tableName "NOTIFICATIONS"       -fields $notifFields      -headerColorHex "#475569"
+$cShipments  = Draw-TableCard -g $g -x 420  -y 125 -w 395 -tableName "SHIPMENTS"           -fields $shipmentsFields  -headerColorHex "#0284C7"
+$cItems      = Draw-TableCard -g $g -x 420  -y 700 -w 350 -tableName "SHIPMENT_ITEMS"      -fields $itemsFields      -headerColorHex "#475569"
+$cCarriers   = Draw-TableCard -g $g -x 890  -y 125 -w 320 -tableName "CARRIERS"            -fields $carriersFields   -headerColorHex "#0F172A"
+$cExceptions = Draw-TableCard -g $g -x 890  -y 370 -w 320 -tableName "SHIPMENT_EXCEPTIONS" -fields $exceptionsFields -headerColorHex "#DC2626"
+$cEvents     = Draw-TableCard -g $g -x 890  -y 700 -w 340 -tableName "TRACKING_EVENTS"     -fields $eventsFields     -headerColorHex "#0D9488"
+$cLocations  = Draw-TableCard -g $g -x 1280 -y 125 -w 320 -tableName "LOCATIONS"           -fields $locationsFields  -headerColorHex "#059669"
 
-# Connectors
+# Connectors (Clean non-overlapping orthogonal routing)
 # 1. Users -> Shipments (1:N)
 Draw-Connector -g $g -p1x ($cUsers.X + $cUsers.Width) -p1y ($cUsers.Y + 60) -p2x ($cShipments.X) -p2y ($cShipments.Y + 60) -label "1:N" -colorHex "#0284C7"
 
 # 2. Users -> Audit Logs (1:N)
 Draw-Connector -g $g -p1x ($cUsers.X + 80) -p1y ($cUsers.Y + $cUsers.Height) -p2x ($cAudit.X + 80) -p2y ($cAudit.Y) -label "1:N" -colorHex "#334155"
 
-# 3. Carriers -> Shipments (1:N)
-Draw-Connector -g $g -p1x ($cCarriers.X) -p1y ($cCarriers.Y + 60) -p2x ($cShipments.X + $cShipments.Width) -p2y ($cShipments.Y + 90) -label "1:N" -colorHex "#0F172A"
+# 3. Shipments -> Notifications (1:N)
+Draw-Connector -g $g -p1x ($cShipments.X) -p1y ($cShipments.Y + 370) -p2x ($cNotif.X + $cNotif.Width) -p2y ($cNotif.Y + 60) -label "1:N" -colorHex "#475569"
 
-# 4. Locations -> Shipments (1:N)
-Draw-Connector -g $g -p1x ($cLocations.X) -p1y ($cLocations.Y + 60) -p2x ($cShipments.X + $cShipments.Width) -p2y ($cShipments.Y + 120) -label "1:N" -colorHex "#059669"
+# 4. Carriers -> Shipments (1:N)
+Draw-Connector -g $g -p1x ($cCarriers.X) -p1y ($cCarriers.Y + 85) -p2x ($cShipments.X + $cShipments.Width) -p2y ($cShipments.Y + 115) -label "1:N" -colorHex "#0F172A"
 
-# 5. Shipments -> Items (1:N)
+# 5. Locations -> Shipments (1:N) routed neatly above Carriers at y=102
+$locPen = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml("#059669"), 2.5)
+$locBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml("#059669"))
+$lx1 = $cLocations.X + 120; $ly1 = $cLocations.Y
+$lx2 = $cShipments.X + $cShipments.Width - 60; $ly2 = $cShipments.Y
+$g.DrawLine($locPen, $lx1, $ly1, $lx1, 102)
+$g.DrawLine($locPen, $lx1, 102, $lx2, 102)
+$g.DrawLine($locPen, $lx2, 102, $lx2, $ly2)
+$g.FillEllipse($locBrush, $lx1 - 4, $ly1 - 4, 8, 8)
+$g.FillEllipse($locBrush, $lx2 - 5, $ly2 - 5, 10, 10)
+$lblBgLoc = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+$lblPenLoc = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml("#059669"), 1)
+$g.FillRectangle($lblBgLoc, 1030, 93, 32, 18)
+$g.DrawRectangle($lblPenLoc, 1030, 93, 32, 18)
+$g.DrawString("1:N", $fontRel, $locBrush, 1034, 95)
+
+# 6. Shipments -> Items (1:N)
 Draw-Connector -g $g -p1x ($cShipments.X + 120) -p1y ($cShipments.Y + $cShipments.Height) -p2x ($cItems.X + 120) -p2y ($cItems.Y) -label "1:N" -colorHex "#0284C7"
 
-# 6. Shipments -> Exceptions (1:N)
-Draw-Connector -g $g -p1x ($cShipments.X + $cShipments.Width) -p1y ($cShipments.Y + 390) -p2x ($cExceptions.X) -p2y ($cExceptions.Y + 60) -label "1:N" -colorHex "#DC2626"
+# 7. Shipments -> Exceptions (1:N)
+Draw-Connector -g $g -p1x ($cShipments.X + $cShipments.Width) -p1y ($cShipments.Y + 320) -p2x ($cExceptions.X) -p2y ($cExceptions.Y + 60) -label "1:N" -colorHex "#DC2626"
 
-# 7. Shipments -> Events (1:N)
-Draw-Connector -g $g -p1x ($cShipments.X + $cShipments.Width) -p1y ($cShipments.Y + 480) -p2x ($cEvents.X) -p2y ($cEvents.Y + 60) -label "1:N" -colorHex "#0D9488"
+# 8. Shipments -> Events (1:N)
+Draw-Connector -g $g -p1x ($cShipments.X + $cShipments.Width) -p1y ($cShipments.Y + 410) -p2x ($cEvents.X) -p2y ($cEvents.Y + 60) -label "1:N" -colorHex "#0D9488"
 
-# 8. Locations -> Events (1:N)
-Draw-Connector -g $g -p1x ($cLocations.X + 100) -p1y ($cLocations.Y + $cLocations.Height) -p2x ($cEvents.X + 300) -p2y ($cEvents.Y) -label "1:N" -colorHex "#059669"
+# 9. Locations -> Events (1:N)
+Draw-Connector -g $g -p1x ($cLocations.X + 120) -p1y ($cLocations.Y + $cLocations.Height) -p2x ($cEvents.X + 290) -p2y ($cEvents.Y) -label "1:N" -colorHex "#059669"
 
-# Save
 $outPng = "C:\Users\USER\.gemini\antigravity\scratch\cargotrace\erd_diagram.png"
 $bmp.Save($outPng, [System.Drawing.Imaging.ImageFormat]::Png)
 
 $g.Dispose()
 $bmp.Dispose()
 
-Write-Host "ERD Diagram successfully generated with full text at $outPng"
+Write-Host "Updated ERD Diagram (9 entities) successfully generated at $outPng"

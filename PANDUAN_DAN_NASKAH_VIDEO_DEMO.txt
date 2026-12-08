@@ -1,0 +1,180 @@
+================================================================================
+         PANDUAN MEREKAM & NASKAH VOICEOVER VIDEO DEMO APLIKASI
+       CARGOTRACE — GLOBAL SHIPMENT VISIBILITY & TRACKING PLATFORM
+================================================================================
+Mata Kuliah     : Pemrograman Web 2
+Dosen Pengampu  : Muhammad Ikhwani, S. Pd.I., M.Sc
+Mahasiswa       : Maulida Wati (250180101)
+Format Video    : Screen Recording + Suara (Voiceover) | TANPA SHOW WAJAH
+Durasi Target   : 4 - 5 Menit (Resolusi 1080p / 720p MP4)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+BAGIAN A: PERSIAPAN PEREKAMAN (TANPA WAJAH)
+--------------------------------------------------------------------------------
+1. Pilih salah satu aplikasi perekam layar gratis di Windows:
+   - OPSI 1 (Paling Mudah - Bawaan Windows):
+     Buka browser berisi aplikasi CargoTrace, lalu tekan tombol keyboard:
+     [Windows + G] untuk membuka Xbox Game Bar -> Aktifkan ikon Mikrofon ->
+     Klik tombol Record (atau tekan [Windows + Alt + R]).
+     (Catatan: Game Bar tidak merekam kamera/wajah, hanya layar + suara mic).
+   - OPSI 2 (OBS Studio - Disarankan untuk hasil paling jernih):
+     * Sources -> tambah "Display Capture" atau "Window Capture" (Google Chrome).
+     * Audio Mixer -> pastikan "Mic/Aux" bergerak saat Anda berbicara.
+     * JANGAN tambahkan "Video Capture Device" (agar wajah tidak tampil).
+     * Klik "Start Recording", lalu "Stop Recording" setelah selesai.
+   - OPSI 3 (Microsoft Clipchamp / PowerPoint Screen Recording).
+
+2. Buka aplikasi CargoTrace di browser (mode Fullscreen / F11 atau maximized):
+   - Jika pakai mode instan: buka file "index.html" di Chrome/Edge.
+   - Jika pakai server Laravel / Hosting: buka URL http://localhost:8000 atau URL
+     hosting aktif Anda.
+
+3. Pastikan di layar pertama saat rekaman dimulai sudah berada di halaman LOGIN.
+
+
+--------------------------------------------------------------------------------
+BAGIAN B: NASKAH VOICEOVER DETIK DEMI DETIK (TINGGAL DIBACA SAAT REKAM)
+--------------------------------------------------------------------------------
+
+[00:00 - 00:40] SEGMEN 1: PEMBUKAAN & HALAMAN LOGIN (RBAC)
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Tampilkan halaman Login Demo CargoTrace.
+- Gerakkan kursor menunjuk 3 kartu akun demo (Admin, Operator, Customer).
+
+NARASI SUARA:
+"Assalamu'alaikum warahmatullahi wabarakatuh. Perkenalkan, saya Maulida Wati
+dengan NIM 250180101 dari Program Studi Sistem Informasi, Universitas
+Malikussaleh. Pada video ini, saya akan mendemonstrasikan proyek akhir mata
+kuliah Pemrograman Web 2 berjudul CargoTrace: Global Shipment Visibility and
+Tracking Platform.
+
+CargoTrace adalah platform web untuk memantau pengiriman kargo antarbenua
+secara terpusat, menghitung potensi keterlambatan jadwal secara deterministik,
+serta memisahkan hak akses pengguna.
+
+Di halaman awal, sistem menerapkan Role-Based Access Control atau RBAC untuk
+tiga peran: Administrator, Logistics Operator, dan Customer. Untuk demo pertama,
+saya akan masuk sebagai Chief Operations Admin dengan mengklik akun demo Admin."
+
+
+[00:40 - 01:40] SEGMEN 2: DASHBOARD, ANALITIK & DETERMINISTIC ETA
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Klik tombol masuk akun Admin.
+- Tunjukkan 4 kartu KPI di bagian atas, lalu arahkan ke grafik Doughnut & Bar.
+- Scroll ke bagian Evaluasi Rumus Deterministic ETA Engine, coba ubah skenario
+  atau nilai inputnya agar terlihat perhitungannya.
+
+NARASI SUARA:
+"Setelah masuk sebagai Admin, kita diarahkan ke halaman Dashboard Eksekutif.
+Di bagian atas terdapat kartu ringkasan KPI secara dinamis: total pengiriman,
+kargo yang sedang dalam perjalanan atau In Transit, tingkat ketepatan waktu,
+serta jumlah insiden kendala aktif.
+
+Di bawahnya terdapat visualisasi menggunakan plugin Chart.js yang menampilkan
+distribusi status pengiriman dan volume muatan per maskapai pelayaran seperti
+Maersk, MSC, dan Evergreen.
+
+Selanjutnya di sini terdapat modul Deterministic ETA Engine. Berbeda dengan
+estimasi acak, CargoTrace menghitung keterlambatan secara matematis berdasarkan
+selisih jam antara jadwal awal dan estimasi terbaru, lalu mengklasifikasikannya
+sesuai ambang batas skenario rute kelompok—seperti Group A Asia Tenggara ke
+Eropa dengan threshold 12 jam, Group B 18 jam, dan Group C 24 jam."
+
+
+[01:40 - 02:25] SEGMEN 3: TAB SHIPMENTS & STATE MACHINE
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Klik tab "Shipments".
+- Tunjukkan tabel daftar pengiriman, filter pencarian/status, lalu klik tombol
+  detail atau tunjukkan tombol Create Shipment.
+
+NARASI SUARA:
+"Beralih ke tab Shipments. Halaman ini menampilkan seluruh daftar pengiriman
+kontainer beserta nomor resi tracking, rute pelabuhan asal dan tujuan, berat
+kargo, serta status keterlambatan.
+
+Pada sisi backend Laravel, setiap perubahan status dikendalikan oleh Finite
+State Machine di dalam ShipmentService. Status hanya dapat berpindah secara sah
+dari CREATED ke BOOKED, PICKED_UP, IN_TRANSIT, hingga DELIVERED atau EXCEPTION.
+Status akhir seperti DELIVERED dan CANCELLED dikunci sehingga tidak dapat
+dimanipulasi kembali secara ilegal."
+
+
+[02:25 - 03:35] SEGMEN 4: LIVE MAP GIS MULTI-LAYER & TRACKING TIMELINE
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Klik tombol "View Map" pada salah satu shipment (misal CT-2024-8891) atau
+  klik tab "Live Map".
+- Tunjukkan Banner Telemetry HUD di atas peta.
+- Klik ikon Layer Switcher di pojok kanan atas peta: ganti dari "Street GIS" ke
+  "Ocean Chart", lalu ke "Satellite".
+- Klik tombol "Focus Vessel" untuk memfokuskan kamera ke ikon kapal ber-radar,
+  lalu klik ikon kapal untuk membuka popup info.
+- Tunjukkan Widget Weather di sebelah kanan, lalu scroll ke bawah ke Checkpoint
+  History Timeline dan coba klik "+ Add Checkpoint".
+
+NARASI SUARA:
+"Sekarang kita masuk ke fitur unggulan yaitu Live Geographic Map dan Tracking
+Timeline. Di bagian atas terdapat Vessel Telemetry HUD yang menampilkan
+persentase progres rute pelayaran dari pelabuhan asal ke pelabuhan tujuan.
+
+Peta dibangun menggunakan Leaflet.js yang dipadukan dengan layanan Esri ArcGIS
+Online Tiles. Di pojok kanan atas kita dapat mengganti tampilan layer peta dari
+Street GIS, ke Ocean Chart untuk melihat kontur kedalaman laut maritim, hingga
+tampilan Satellite Imagery.
+
+Titik pelabuhan asal ditandai ikon jangkar hijau, pelabuhan tujuan ditandai
+bendera merah, dan posisi kapal aktif ditandai ikon kapal biru dengan animasi
+radar berdenyut.
+
+Di sebelah kanan terdapat widget Destination Weather yang terintegrasi dengan
+Open-Meteo Weather API untuk memantau kondisi cuaca pelabuhan tujuan, beserta
+mekanisme fallback apabila koneksi terputus. Di bawah peta terdapat Checkpoint
+History Timeline yang mencatat jejak perjalanan kapal secara kronologis dalam
+waktu UTC tanpa menimpa riwayat sebelumnya."
+
+
+[03:35 - 04:30] SEGMEN 5: EXCEPTIONS HUB & ISOLASI DATA CUSTOMER
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Klik tab "Exceptions", tunjukkan kartu kendala (misal CUSTOMS_HOLD / WEATHER_DELAY).
+- Klik tombol "Keluar" di pojok kanan atas untuk kembali ke halaman Login.
+- Sekarang klik akun demo ke-3: "PT Nusantara Tech Logistics (CUSTOMER)".
+- Tunjukkan bahwa daftar shipment otomatis terfilter hanya milik Customer tersebut
+  dan tombol tambah/edit sudah disembunyikan.
+
+NARASI SUARA:
+"Pada tab Exceptions, operator dan admin dapat memantau serta menangani kendala
+operasional dengan alur OPEN, INVESTIGATING, hingga RESOLVED.
+
+Selanjutnya untuk membuktikan keamanan otorisasi dan isolasi data, saya akan
+keluar dari akun Admin dan masuk kembali menggunakan akun demo Customer, yaitu
+PT Nusantara Tech Logistics.
+
+Dapat kita lihat setelah masuk sebagai Customer, tombol untuk membuat shipment
+baru, menambah checkpoint, maupun melapor exception tidak lagi ditampilkan.
+Selain itu, tabel pengiriman dan pilihan peta secara otomatis disaring hanya
+untuk pengiriman milik perusahaan ini saja. Di backend Laravel, isolasi ini
+dijamin oleh ShipmentPolicy agar Customer tidak bisa mengintip data perusahaan
+lain."
+
+
+[04:30 - 05:00] SEGMEN 6: PENUTUP & ARSITEKTUR KODE
+--------------------------------------------------------------------------------
+AKSI LAYAR:
+- Kembali ke tab Dashboard atau tampilkan struktur folder project di VS Code /
+  File Explorer secara singkat (opsional).
+
+NARASI SUARA:
+"Secara keseluruhan, aplikasi CargoTrace telah mengimplementasikan arsitektur
+Service-Oriented Architecture dengan Laravel, keamanan Bearer Token Sanctum,
+dokumentasi REST API Postman, pemetaan GIS Esri dan Leaflet.js, serta pengujian
+otomatis PHPUnit.
+
+Sekian demonstrasi aplikasi web CargoTrace dari saya. Terima kasih atas
+perhatiannya. Wassalamu'alaikum warahmatullahi wabarakatuh."
+================================================================================

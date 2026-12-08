@@ -1,0 +1,308 @@
+================================================================================
+              MANUAL INSTALASI & PANDUAN MENJALANKAN PROYEK
+       CARGOTRACE — GLOBAL SHIPMENT VISIBILITY & TRACKING PLATFORM
+================================================================================
+Mata Kuliah     : Pemrograman Web 2
+Dosen Pengampu  : Muhammad Ikhwani, S. Pd.I., M.Sc
+Mahasiswa       : Maulida Wati (250180101)
+Program Studi   : Sistem Informasi - Fakultas Teknik - Universitas Malikussaleh
+================================================================================
+
+
+--------------------------------------------------------------------------------
+DAFTAR ISI
+--------------------------------------------------------------------------------
+1. Kebutuhan Sistem (System Requirements)
+2. Struktur Folder Proyek CargoTrace
+3. CARA 1: Menjalankan Mode Demo Instan (Standalone HTML - Tanpa Server)
+4. CARA 2: Instalasi Full-Stack Laravel dengan SQLite (Paling Praktis)
+5. CARA 3: Instalasi Full-Stack Laravel dengan MySQL (XAMPP / MariaDB)
+6. CARA 4: Instalasi Menggunakan Docker & Docker Compose
+7. Daftar Akun Demo Default (RBAC)
+8. Pengaturan Skenario Kelompok (Group A / B / C) pada File .env
+9. Cara Menguji REST API Menggunakan Postman Collection
+10. Cara Menjalankan Automated Test Suite (PHPUnit)
+11. Troubleshooting (Mengatasi Error Umum di Windows)
+
+
+--------------------------------------------------------------------------------
+1. KEBUTUHAN SISTEM (SYSTEM REQUIREMENTS)
+--------------------------------------------------------------------------------
+Untuk menjalankan mode Demo Instan (index.html):
+- Web Browser modern (Google Chrome, Microsoft Edge, Mozilla Firefox)
+- Koneksi internet (untuk memuat CDN Tailwind, FontAwesome, Leaflet, Chart.js,
+  serta basemap Esri ArcGIS & Open-Meteo API)
+
+Untuk menjalankan mode Full-Stack Laravel:
+- PHP >= 8.2 (disarankan melalui XAMPP versi terbaru)
+  Ekstensi PHP wajib aktif di php.ini:
+  * pdo_sqlite / sqlite3 (jika pakai SQLite)
+  * pdo_mysql / mysqli (jika pakai MySQL)
+  * openssl, mbstring, tokenizer, xml, ctype, json, fileinfo, curl
+- Composer >= 2.x (Dependency Manager PHP)
+- Git (opsional, untuk clone repository)
+- MySQL 8.0+ / MariaDB (opsional jika memilih mode MySQL XAMPP)
+- Postman (opsional, untuk menguji endpoint REST API)
+
+
+--------------------------------------------------------------------------------
+2. STRUKTUR FOLDER PROYEK CARGOTRACE
+--------------------------------------------------------------------------------
+cargotrace/
+├── app/
+│   ├── Http/Controllers/      -> Web & REST API Controllers
+│   ├── Http/Middleware/       -> RoleMiddleware.php (RBAC)
+│   ├── Http/Requests/         -> Form Request Validators
+│   ├── Models/                -> Model Eloquent (Shipment, TrackingEvent, dll)
+│   ├── Policies/              -> ShipmentPolicy.php (Data Isolation Customer)
+│   └── Services/              -> Logika Bisnis (EtaService, ShipmentService, dll)
+├── database/
+│   ├── migrations/            -> 10 file migrasi skema tabel relasional
+│   └── seeders/               -> DatabaseSeeder.php (Data uji rute pelayaran)
+├── docs/                      -> ERD.md, ARCHITECTURE.md, CODE_OWNERSHIP_INTERVIEW.md
+├── resources/views/           -> Template antarmuka Blade Laravel
+├── routes/
+│   ├── web.php                -> Routing web session
+│   └── api.php                -> Routing REST API Laravel Sanctum
+├── tests/                     -> PHPUnit Unit & Feature Tests
+├── .env.example               -> Template konfigurasi environment
+├── CargoTrace.postman_collection.json -> Koleksi endpoint siap impor Postman
+├── composer.json              -> Daftar dependensi PHP/Laravel
+├── Dockerfile & docker-compose.yml -> Konfigurasi container Docker
+├── index.html                 -> Aplikasi Demo Standalone (Zero-Setup)
+└── MANUAL_INSTALASI_CARGOTRACE.txt -> Dokumen panduan ini
+
+
+--------------------------------------------------------------------------------
+3. CARA 1: MENJALANKAN MODE DEMO INSTAN (STANDALONE HTML - TANPA SERVER)
+--------------------------------------------------------------------------------
+Mode ini dirancang agar aplikasi dapat langsung dijalankan untuk presentasi
+atau demo tanpa harus menginstal PHP, Composer, ataupun MySQL terlebih dahulu.
+
+Langkah-langkah:
+1. Buka File Explorer dan masuk ke folder proyek "cargotrace".
+2. Cari file bernama:
+      index.html
+3. Klik dua kali (double-click) file "index.html", atau klik kanan -> Open With
+   -> Google Chrome / Microsoft Edge.
+4. Halaman Login Demo akan terbuka. Pilih salah satu akun demo dengan 1 kali klik:
+   - Chief Operations Admin (admin@cargotrace.com)
+   - Budi Santoso - Logistics Dispatcher (operator@cargotrace.com)
+   - PT Nusantara Tech Logistics (customer1@cargotrace.com)
+   Atau login manual menggunakan password: password123
+5. Selesai! Seluruh fitur Dashboard, Chart.js, Shipments, Live Map Esri ArcGIS,
+   Animasi Radar Kapal, Calculator ETA, dan Exceptions Hub dapat langsung diuji.
+
+
+--------------------------------------------------------------------------------
+4. CARA 2: INSTALASI FULL-STACK LARAVEL DENGAN SQLITE (PALING PRAKTIS)
+--------------------------------------------------------------------------------
+SQLite adalah database berbasis file sehingga Anda tidak perlu menyalakan service
+MySQL di XAMPP atau membuat database lewat phpMyAdmin.
+
+Langkah-langkah di Command Prompt (CMD) atau PowerShell:
+
+1. Masuk ke direktori proyek:
+   cd C:\path\ke\folder\cargotrace
+
+   (Jika clone dari GitHub):
+   git clone <URL_REPOSITORY_GITHUB_ANDA> cargotrace
+   cd cargotrace
+
+2. Instal seluruh library PHP & Laravel menggunakan Composer:
+   composer install
+
+   Catatan Windows jika composer/php belum ada di PATH:
+   "C:\xampp\php\php.exe" "C:\xampp\php\composer.phar" install
+
+3. Salin file konfigurasi .env (jika belum ada):
+   copy .env.example .env
+
+4. Generate Application Key Laravel:
+   php artisan key:generate
+
+5. Pastikan konfigurasi di file .env menggunakan SQLite:
+   DB_CONNECTION=sqlite
+   DB_DATABASE=database/database.sqlite
+
+6. Buat file database kosong SQLite:
+   type nul > database\database.sqlite
+
+7. Jalankan migrasi tabel dan pengisian data awal (seeder):
+   php artisan migrate --seed
+
+   Perintah ini akan membuat 10 tabel dan mengisi data:
+   - 4 akun user (Admin, Operator, Customer 1, Customer 2)
+   - Lokasi pelabuhan dunia (Tanjung Priok, Singapore, Rotterdam, Los Angeles, Melbourne)
+   - Maskapai pelayaran (Maersk, MSC, Evergreen, CMA CGM)
+   - Data shipment Group A, Group B, Group C, tracking event, dan exception.
+
+8. Jalankan server pengembangan lokal Laravel:
+   php artisan serve
+
+9. Buka browser dan kunjungi alamat:
+   http://localhost:8000
+
+
+--------------------------------------------------------------------------------
+5. CARA 3: INSTALASI FULL-STACK LARAVEL DENGAN MYSQL (XAMPP / MARIADB)
+--------------------------------------------------------------------------------
+Gunakan cara ini jika Anda ingin database tersimpan di MySQL XAMPP dan dapat
+dilihat melalui phpMyAdmin.
+
+Langkah-langkah:
+
+1. Buka aplikasi XAMPP Control Panel, klik "Start" pada modul:
+   - Apache
+   - MySQL
+
+2. Buka browser ke http://localhost/phpmyadmin
+3. Klik "New" (Basis data baru), buat database bernama:
+   cargotrace
+   (Biarkan kosong tanpa membuat tabel manual).
+
+4. Masuk ke folder proyek "cargotrace", buka file ".env" menggunakan Notepad/VS Code,
+   lalu ubah bagian database menjadi seperti berikut:
+
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=cargotrace
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+   (Hapus atau beri tanda # di depan DB_DATABASE=database/database.sqlite jika
+   sebelumnya menggunakan SQLite).
+
+5. Buka terminal (CMD / PowerShell) di folder proyek, lalu jalankan:
+   composer install
+   php artisan key:generate
+   php artisan migrate:fresh --seed
+
+6. Jalankan server Laravel:
+   php artisan serve
+
+7. Buka browser ke:
+   http://localhost:8000
+
+
+--------------------------------------------------------------------------------
+6. CARA 4: INSTALASI MENGGUNAKAN DOCKER & DOCKER COMPOSE
+--------------------------------------------------------------------------------
+Jika Docker Desktop sudah terpasang di komputer Anda:
+
+1. Masuk ke folder proyek:
+   cd cargotrace
+
+2. Jalankan perintah build dan container up:
+   docker-compose up -d --build
+
+3. Masuk ke container aplikasi untuk menjalankan migrasi & seeder:
+   docker-compose exec app php artisan migrate --seed
+
+4. Akses aplikasi pada browser sesuai konfigurasi port di docker-compose.yml.
+
+
+--------------------------------------------------------------------------------
+7. DAFTAR AKUN DEMO DEFAULT (RBAC)
+--------------------------------------------------------------------------------
+Seluruh akun di bawah ini otomatis dibuat oleh DatabaseSeeder.php dan tersedia
+pada mode Standalone (index.html) maupun Laravel:
+
++--------------------+--------------------------------+-------------+-----------------------------------+
+| Role               | Email                          | Password    | Hak Akses                         |
++--------------------+--------------------------------+-------------+-----------------------------------+
+| Administrator      | admin@cargotrace.com           | password123 | Akses penuh (CRUD, Soft-Delete,   |
+|                    |                                |             | Carrier, Location, Audit Logs)    |
++--------------------+--------------------------------+-------------+-----------------------------------+
+| Logistics Operator | operator@cargotrace.com        | password123 | Buat shipment, tambah checkpoint  |
+|                    |                                |             | tracking, lapor & resolve kendala |
++--------------------+--------------------------------+-------------+-----------------------------------+
+| Customer 1         | customer1@cargotrace.com       | password123 | Hanya melihat shipment milik      |
+| (PT Nusantara Tech)|                                |             | perusahaannya sendiri (Isolasi)   |
++--------------------+--------------------------------+-------------+-----------------------------------+
+| Customer 2         | customer2@cargotrace.com       | password123 | Hanya melihat shipment milik      |
+| (Global Asia Ret.) |                                |             | Global Asia Retail Pte Ltd        |
++--------------------+--------------------------------+-------------+-----------------------------------+
+
+
+--------------------------------------------------------------------------------
+8. PENGATURAN SKENARIO KELOMPOK (GROUP A / B / C) PADA FILE .ENV
+--------------------------------------------------------------------------------
+Untuk mengubah skenario threshold keterlambatan sesuai kelompok pada file .env:
+
+# Pilihan: GROUP_A (12 jam), GROUP_B (18 jam), atau GROUP_C (24 jam)
+CARGOTRACE_ACTIVE_SCENARIO=GROUP_A
+DELAY_THRESHOLD_LOW=6
+DELAY_THRESHOLD_MEDIUM=12
+DELAY_THRESHOLD_HIGH=24
+
+Setelah mengubah file .env, jalankan perintah berikut agar cache konfigurasi
+terbarui:
+   php artisan config:clear
+
+
+--------------------------------------------------------------------------------
+9. CARA MENGUJI REST API MENGGUNAKAN POSTMAN COLLECTION
+--------------------------------------------------------------------------------
+1. Pastikan server Laravel sudah berjalan (php artisan serve di port 8000).
+2. Buka aplikasi Postman.
+3. Klik tombol "Import" -> Pilih file:
+   CargoTrace.postman_collection.json
+4. Jalankan request pertama: "Login (Admin/Operator/Customer)" pada endpoint:
+   POST http://localhost:8000/api/login
+   Body JSON:
+   {
+     "email": "operator@cargotrace.com",
+     "password": "password123"
+   }
+5. Salin nilai "token" dari response JSON, lalu masukkan ke tab Authorization
+   (Type: Bearer Token) atau variabel koleksi {{token}}.
+6. Sekarang seluruh endpoint (/api/shipments, /api/shipments/{id}/tracking,
+   /api/shipments/{id}/exceptions, /api/weather, /api/geocode) siap diuji.
+
+
+--------------------------------------------------------------------------------
+10. CARA MENJALANKAN AUTOMATED TEST SUITE (PHPUNIT)
+--------------------------------------------------------------------------------
+Pastikan "composer install" sudah berhasil dijalankan sehingga folder vendor/
+tersedia. Jalankan perintah berikut di terminal folder proyek:
+
+   php artisan test
+
+Atau menggunakan binary PHPUnit langsung:
+
+   .\vendor\bin\phpunit
+
+Daftar berkas pengujian yang akan dieksekusi:
+- tests/Unit/EtaServiceTest.php
+- tests/Unit/ShipmentServiceTest.php
+- tests/Feature/AuthenticationTest.php
+- tests/Feature/AuthorizationTest.php
+- tests/Feature/ApiShipmentEndpointTest.php
+
+
+--------------------------------------------------------------------------------
+11. TROUBLESHOOTING (MENGATASI ERROR UMUM DI WINDOWS)
+--------------------------------------------------------------------------------
+1. Error: "'php' is not recognized as an internal or external command"
+   Solusi: Gunakan path lengkap PHP XAMPP, misal:
+   C:\xampp\php\php.exe artisan serve
+   Atau tambahkan "C:\xampp\php" ke Environment Variables -> Path Windows.
+
+2. Error: "could not find driver" saat migrate SQLite
+   Solusi: Buka file C:\xampp\php\php.ini, cari baris ";extension=pdo_sqlite"
+   dan ";extension=sqlite3", lalu hapus tanda titik koma (;) di depannya,
+   kemudian simpan.
+
+3. Error: "No application encryption key has been specified"
+   Solusi: Jalankan perintah: php artisan key:generate
+
+4. Error: Peta Leaflet tidak tampil atau hanya kotak abu-abu
+   Solusi: Pastikan komputer terhubung ke internet untuk memuat tiles Esri ArcGIS
+   dan CDN Leaflet.js.
+
+5. Error: "Target class [role] does not exist" atau cache route bermasalah
+   Solusi: Jalankan:
+   php artisan optimize:clear
+================================================================================
