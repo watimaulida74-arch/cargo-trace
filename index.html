@@ -471,8 +471,11 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-3 shrink-0">
+                            <button type="button" onclick="openNewShipmentModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
+                                <i class="fa-solid fa-box-open"></i> Kirim Barang
+                            </button>
                             <button type="button" onclick="switchTab('map-view')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-lg shadow-sky-600/30 transition flex items-center gap-2">
-                                <i class="fa-solid fa-map-location-dot"></i> Buka Live Map Kapal
+                                <i class="fa-solid fa-map-location-dot"></i> Live Map Kapal
                             </button>
                             <button type="button" onclick="switchTab('shipments')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 text-white text-xs font-bold transition flex items-center gap-2">
                                 <i class="fa-solid fa-boxes-stacked"></i> Daftar Shipments
@@ -828,6 +831,9 @@
                         </h2>
                         <p class="text-xs text-slate-500 mt-1">Kelola tagihan ongkos kirim kargo, pilih metode pembayaran (VA Bank, QRIS, L/C, Kartu Kredit, COD), dan konfirmasi lunas.</p>
                     </div>
+                    <button onclick="openNewShipmentModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0">
+                        <i class="fa-solid fa-box-open"></i> Kirim Barang Baru
+                    </button>
                 </div>
 
                 <!-- Billing KPI Cards -->
@@ -1048,29 +1054,45 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Pelabuhan Asal (Origin)</label>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Dikirim Dari (Asal / Origin)</label>
                     <select id="sfOrigin" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Pelabuhan Tujuan (Destination)</label>
-                    <select id="sfDest" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Mau Dikirim Ke Mana (Tujuan / Destination)</label>
+                    <select id="sfDest" onchange="toggleCustomDestFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Jenis Muatan / Komoditas</label>
-                    <input type="text" id="sfCargo" placeholder="Contoh: Elektronik, Kopi Arabika, Tekstil..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <!-- Custom Destination Fields when CUSTOM is selected -->
+            <div id="sfCustomDestWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div>
+                    <label class="block font-bold text-sky-800 uppercase mb-1 text-[10px]">Nama Kota / Pelabuhan Tujuan</label>
+                    <input type="text" id="sfCustomCity" placeholder="Contoh: Surabaya / Tokyo / Jeddah" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-white">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Berat Kotor (kg)</label>
+                    <label class="block font-bold text-sky-800 uppercase mb-1 text-[10px]">Negara Tujuan</label>
+                    <input type="text" id="sfCustomCountry" placeholder="Contoh: Indonesia / Japan / Saudi Arabia" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-white">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Barang yang Ingin Dikirim (Komoditas)</label>
+                    <input type="text" id="sfCargo" placeholder="Contoh: Elektronik, Kopi Arabika, Pakaian..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Jumlah (Koli/Unit)</label>
+                    <input type="number" id="sfQty" value="10" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Berat (kg)</label>
                     <input type="number" id="sfWeight" value="12000" min="1" oninput="autoCalcShippingCost()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Maskapai / Carrier</label>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Maskapai / Kapal</label>
                     <select id="sfCarrier" class="w-full px-3 py-2 rounded-xl border border-slate-300">
                         <option value="Maersk Line Global|MAEU">Maersk Line Global (MAEU)</option>
                         <option value="Evergreen Marine Corp|EVER">Evergreen Marine Corp (EVER)</option>
@@ -1079,7 +1101,7 @@
                         <option value="CMA CGM Logistics|CMAC">CMA CGM Logistics (CMAC)</option>
                     </select>
                 </div>
-                <div>
+                <div id="sfStatusWrap">
                     <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Status Pengiriman</label>
                     <select id="sfStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
                         <option value="CREATED">CREATED</option>
@@ -1090,7 +1112,7 @@
                         <option value="EXCEPTION">EXCEPTION</option>
                     </select>
                 </div>
-                <div>
+                <div id="sfDelayWrap">
                     <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Delay (Jam)</label>
                     <input type="number" step="0.5" min="0" id="sfDelay" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
                 </div>
@@ -1271,12 +1293,17 @@
 
         const portsCatalog = [
             { code: 'IDTPP', name: 'Port of Tanjung Priok', city: 'Jakarta', country: 'Indonesia', lat: -6.103814, lng: 106.883713 },
+            { code: 'IDSUB', name: 'Port of Tanjung Perak', city: 'Surabaya', country: 'Indonesia', lat: -7.2008, lng: 112.7336 },
+            { code: 'IDMES', name: 'Port of Belawan', city: 'Medan', country: 'Indonesia', lat: 3.7889, lng: 98.6858 },
+            { code: 'IDMAK', name: 'Port of Makassar', city: 'Makassar', country: 'Indonesia', lat: -5.1172, lng: 119.4087 },
+            { code: 'IDLSW', name: 'Port of Krueng Geukueh', city: 'Lhokseumawe', country: 'Indonesia', lat: 5.2435, lng: 97.0419 },
             { code: 'SGSIN', name: 'Port of Singapore', city: 'Singapore', country: 'Singapore', lat: 1.2644, lng: 103.8220 },
             { code: 'NLRTM', name: 'Port of Rotterdam', city: 'Rotterdam', country: 'Netherlands', lat: 51.9546, lng: 4.1458 },
             { code: 'USLAX', name: 'Port of Los Angeles', city: 'Los Angeles', country: 'United States', lat: 33.74318, lng: -118.2673 },
             { code: 'AUMEL', name: 'Port of Melbourne', city: 'Melbourne', country: 'Australia', lat: -37.8283, lng: 144.9189 },
             { code: 'DEHAM', name: 'Port of Hamburg', city: 'Hamburg', country: 'Germany', lat: 53.5324, lng: 9.9678 },
             { code: 'CNSHA', name: 'Port of Shanghai', city: 'Shanghai', country: 'China', lat: 31.3586, lng: 121.6114 },
+            { code: 'JPTYO', name: 'Port of Tokyo', city: 'Tokyo', country: 'Japan', lat: 35.6194, lng: 139.7797 },
             { code: 'AEJEA', name: 'Port of Jebel Ali', city: 'Dubai', country: 'UAE', lat: 25.0112, lng: 55.0611 }
         ];
 
@@ -1619,11 +1646,17 @@
             const btnRepEx = document.getElementById('btn-report-exception');
 
             if (role === 'customer') {
-                if (btnCreate) btnCreate.style.display = 'none';
+                if (btnCreate) {
+                    btnCreate.style.display = 'flex';
+                    btnCreate.innerHTML = '<i class="fa-solid fa-box-open"></i> Kirim Barang Baru';
+                }
                 if (btnAddCk) btnAddCk.style.display = 'none';
                 if (btnRepEx) btnRepEx.style.display = 'none';
             } else {
-                if (btnCreate) btnCreate.style.display = 'flex';
+                if (btnCreate) {
+                    btnCreate.style.display = 'flex';
+                    btnCreate.innerHTML = '<i class="fa-solid fa-plus"></i> New Shipment';
+                }
                 if (btnAddCk) btnAddCk.style.display = 'flex';
                 if (btnRepEx) btnRepEx.style.display = 'flex';
             }
@@ -1773,10 +1806,12 @@
                         <button onclick="openPaymentModal(${s.id})" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition font-bold" title="Pembayaran & Metode Bayar">
                             <i class="fa-solid fa-credit-card"></i>
                         </button>
-                        ${currentRole !== 'customer' ? `
-                            <button onclick="openEditShipmentModal(${s.id})" class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition font-bold" title="Edit Data Shipment">
+                        ${(currentRole !== 'customer' || s.current_status === 'BOOKED' || s.current_status === 'CREATED') ? `
+                            <button onclick="openEditShipmentModal(${s.id})" class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition font-bold" title="Edit Barang & Tujuan">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
+                        ` : ''}
+                        ${currentRole !== 'customer' ? `
                             <button onclick="triggerLifecycleTransition(${s.id})" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition font-bold" title="Naikkan Status Lifecycle">
                                 <i class="fa-solid fa-forward-step"></i>
                             </button>
@@ -2234,7 +2269,7 @@
                     </div>
                     <div class="flex items-center justify-between mb-2">
                         <div class="font-bold text-slate-800 text-sm">${s.shipment_number} - Details</div>
-                        ${currentRole !== 'customer' ? `
+                        ${(currentRole !== 'customer' || s.current_status === 'BOOKED' || s.current_status === 'CREATED') ? `
                             <button onclick="openEditShipmentModal(${s.id})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[10px] transition">
                                 <i class="fa-solid fa-pen-to-square mr-0.5"></i> Edit
                             </button>
@@ -2448,7 +2483,7 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
         // ==========================================
-        // CREATE & EDIT SHIPMENT MODAL
+        // CREATE & EDIT SHIPMENT MODAL (Customer + Operator/Admin)
         // ==========================================
         function populatePortDropdowns(selectedOriginCity, selectedDestCity) {
             const origSel = document.getElementById('sfOrigin');
@@ -2456,6 +2491,7 @@
             if (!origSel || !destSel) return;
             origSel.innerHTML = '';
             destSel.innerHTML = '';
+            let destMatched = false;
             portsCatalog.forEach(p => {
                 const o1 = document.createElement('option');
                 o1.value = p.code;
@@ -2465,15 +2501,67 @@
 
                 const o2 = document.createElement('option');
                 o2.value = p.code;
-                o2.textContent = `${p.city} - ${p.name} (${p.code})`;
-                if (p.city === selectedDestCity || p.code === selectedDestCity) o2.selected = true;
+                o2.textContent = `${p.city}, ${p.country} - ${p.name}`;
+                if (p.city === selectedDestCity || p.code === selectedDestCity) {
+                    o2.selected = true;
+                    destMatched = true;
+                }
                 destSel.appendChild(o2);
             });
+
+            // Add Custom Destination option so user can send anywhere
+            const customOpt = document.createElement('option');
+            customOpt.value = 'CUSTOM';
+            customOpt.textContent = '+ Tujuan Kota / Alamat Lainnya (Ketik Sendiri)...';
+            if (selectedDestCity && !destMatched) customOpt.selected = true;
+            destSel.appendChild(customOpt);
+
+            toggleCustomDestFields();
+        }
+
+        function toggleCustomDestFields() {
+            const destSel = document.getElementById('sfDest');
+            const wrap = document.getElementById('sfCustomDestWrap');
+            if (!destSel || !wrap) return;
+            if (destSel.value === 'CUSTOM') {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function configureFormForRole(isEdit) {
+            const custSel = document.getElementById('sfCustomer');
+            const statusWrap = document.getElementById('sfStatusWrap');
+            const delayWrap = document.getElementById('sfDelayWrap');
+            const costInput = document.getElementById('sfCost');
+            const payStatusSel = document.getElementById('sfPayStatus');
+
+            if (currentRole === 'customer') {
+                custSel.value = '3|PT Nusantara Tech Logistics';
+                custSel.disabled = true;
+                custSel.classList.add('bg-slate-100');
+                statusWrap.classList.add('hidden');
+                delayWrap.classList.add('hidden');
+                costInput.readOnly = true;
+                costInput.classList.add('bg-slate-100');
+                payStatusSel.disabled = true;
+                payStatusSel.classList.add('bg-slate-100');
+            } else {
+                custSel.disabled = false;
+                custSel.classList.remove('bg-slate-100');
+                statusWrap.classList.remove('hidden');
+                delayWrap.classList.remove('hidden');
+                costInput.readOnly = false;
+                costInput.classList.remove('bg-slate-100');
+                payStatusSel.disabled = false;
+                payStatusSel.classList.remove('bg-slate-100');
+            }
         }
 
         function autoCalcShippingCost() {
             const editId = document.getElementById('sfEditId').value;
-            if (editId) return; // Don't overwrite manual cost when editing
+            if (editId && currentRole !== 'customer') return;
             const w = parseFloat(document.getElementById('sfWeight').value) || 0;
             const estCost = Math.max(5000000, Math.round((w * 2200) / 50000) * 50000);
             document.getElementById('sfCost').value = estCost;
@@ -2481,19 +2569,25 @@
 
         function openNewShipmentModal() {
             document.getElementById('sfEditId').value = '';
-            document.getElementById('shipmentModalTitle').innerHTML = '<i class="fa-solid fa-box-open text-sky-600"></i> Tambah Pengiriman Baru';
+            document.getElementById('shipmentModalTitle').innerHTML = currentRole === 'customer'
+                ? '<i class="fa-solid fa-box-open text-emerald-600"></i> Tambah Barang &amp; Tujuan Pengiriman'
+                : '<i class="fa-solid fa-box-open text-sky-600"></i> Tambah Pengiriman Baru';
             const randNum = Math.floor(1000 + Math.random() * 8999);
             document.getElementById('sfNumber').value = `CT-2026-${randNum}`;
             document.getElementById('sfCustomer').selectedIndex = 0;
             populatePortDropdowns('Jakarta', 'Rotterdam');
-            document.getElementById('sfCargo').value = 'General Containerized Cargo';
-            document.getElementById('sfWeight').value = 12000;
+            document.getElementById('sfCustomCity').value = '';
+            document.getElementById('sfCustomCountry').value = 'Indonesia';
+            document.getElementById('sfCargo').value = currentRole === 'customer' ? '' : 'General Containerized Cargo';
+            document.getElementById('sfQty').value = 10;
+            document.getElementById('sfWeight').value = 5000;
             document.getElementById('sfCarrier').selectedIndex = 0;
             document.getElementById('sfStatus').value = 'BOOKED';
             document.getElementById('sfDelay').value = 0;
             document.getElementById('sfPayMethod').value = 'VA_BCA';
-            document.getElementById('sfCost').value = 26400000;
+            document.getElementById('sfCost').value = 11000000;
             document.getElementById('sfPayStatus').value = 'UNPAID';
+            configureFormForRole(false);
             document.getElementById('shipmentFormModal').classList.remove('hidden');
         }
 
@@ -2516,7 +2610,12 @@
             custSel.value = custVal;
 
             populatePortDropdowns(s.origin_city, s.dest_city);
+            if (document.getElementById('sfDest').value === 'CUSTOM') {
+                document.getElementById('sfCustomCity').value = s.dest_city || '';
+                document.getElementById('sfCustomCountry').value = s.dest_country || 'Indonesia';
+            }
             document.getElementById('sfCargo').value = s.cargo_type || '';
+            document.getElementById('sfQty').value = s.qty || 10;
             document.getElementById('sfWeight').value = s.weight_kg || 10000;
 
             const carSel = document.getElementById('sfCarrier');
@@ -2529,6 +2628,7 @@
             document.getElementById('sfPayMethod').value = s.payment_method || 'VA_BCA';
             document.getElementById('sfCost').value = s.shipping_cost || 25000000;
             document.getElementById('sfPayStatus').value = s.payment_status || 'UNPAID';
+            configureFormForRole(true);
             document.getElementById('shipmentFormModal').classList.remove('hidden');
         }
 
@@ -2537,17 +2637,40 @@
             const num = document.getElementById('sfNumber').value.trim();
             if (!num) { alert('Nomor resi wajib diisi!'); return; }
 
-            const [custIdStr, custName] = document.getElementById('sfCustomer').value.split('|');
+            const cargoRaw = document.getElementById('sfCargo').value.trim();
+            if (!cargoRaw) { alert('Silakan isi nama barang yang ingin dikirim!'); return; }
+
+            const qty = parseInt(document.getElementById('sfQty').value, 10) || 1;
+            const cargo = cargoRaw.includes('Koli)') ? cargoRaw : `${cargoRaw} (${qty} Koli)`;
+
+            const custVal = currentRole === 'customer' ? '3|PT Nusantara Tech Logistics' : document.getElementById('sfCustomer').value;
+            const [custIdStr, custName] = custVal.split('|');
+
             const origPort = portsCatalog.find(p => p.code === document.getElementById('sfOrigin').value) || portsCatalog[0];
-            const destPort = portsCatalog.find(p => p.code === document.getElementById('sfDest').value) || portsCatalog[2];
+            const destCode = document.getElementById('sfDest').value;
+            let destPort;
+            if (destCode === 'CUSTOM') {
+                const cCity = document.getElementById('sfCustomCity').value.trim();
+                const cCountry = document.getElementById('sfCustomCountry').value.trim() || 'Indonesia';
+                if (!cCity) { alert('Silakan isi nama kota/tujuan pengiriman!'); return; }
+                destPort = {
+                    name: `Hub ${cCity}`,
+                    city: cCity,
+                    country: cCountry,
+                    lat: origPort.lat + 2.5,
+                    lng: origPort.lng + 3.5
+                };
+            } else {
+                destPort = portsCatalog.find(p => p.code === destCode) || portsCatalog[2];
+            }
+
             const [carName, carCode] = document.getElementById('sfCarrier').value.split('|');
-            const cargo = document.getElementById('sfCargo').value.trim() || 'General Cargo';
             const weight = parseFloat(document.getElementById('sfWeight').value) || 1000;
-            const status = document.getElementById('sfStatus').value;
-            const delayHours = parseFloat(document.getElementById('sfDelay').value) || 0;
+            const status = currentRole === 'customer' && !editId ? 'BOOKED' : document.getElementById('sfStatus').value;
+            const delayHours = currentRole === 'customer' ? 0 : (parseFloat(document.getElementById('sfDelay').value) || 0);
             const payMethod = document.getElementById('sfPayMethod').value;
             const cost = parseInt(document.getElementById('sfCost').value, 10) || 15000000;
-            const payStatus = document.getElementById('sfPayStatus').value;
+            const payStatus = currentRole === 'customer' && !editId ? 'UNPAID' : document.getElementById('sfPayStatus').value;
 
             const threshold = scenarios[currentScenario].threshold;
             let delaySev = 'NONE';
@@ -2575,6 +2698,7 @@
                     s.carrier_name = carName;
                     s.carrier_code = carCode;
                     s.cargo_type = cargo;
+                    s.qty = qty;
                     s.weight_kg = weight;
                     s.current_status = status;
                     s.is_delayed = delayHours > 0;
@@ -2603,6 +2727,7 @@
                     dest_lat: destPort.lat,
                     dest_lng: destPort.lng,
                     cargo_type: cargo,
+                    qty: qty,
                     weight_kg: weight,
                     current_status: status,
                     is_delayed: delayHours > 0,
@@ -2622,7 +2747,7 @@
                             lat: origPort.lat,
                             lng: origPort.lng,
                             time: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                            notes: `Consignment booked via CargoTrace (${paymentMethodLabels[payMethod]}).`,
+                            notes: `Pengiriman ${cargo} tujuan ${destPort.city}, ${destPort.country} berhasil dibuat (${paymentMethodLabels[payMethod]}).`,
                             is_exception: false
                         }
                     ]
@@ -2633,6 +2758,9 @@
             closeModal('shipmentFormModal');
             saveAppState();
             refreshAllViews();
+            if (!editId) {
+                switchTab('shipments');
+            }
         }
 
         // ==========================================

@@ -112,6 +112,34 @@ class ShipmentController extends Controller
         }
     }
 
+    public function customerStore(Request $request)
+    {
+        $validated = $request->validate([
+            'carrier_id' => 'required|exists:carriers,id',
+            'origin_id' => 'required|exists:locations,id|different:destination_id',
+            'destination_id' => 'required|exists:locations,id',
+            'cargo_type' => 'required|string|max:100',
+            'total_weight_kg' => 'required|numeric|min:0.1',
+            'payment_method' => 'nullable|in:VA_BCA,VA_MANDIRI,QRIS,CREDIT_CARD,LETTER_OF_CREDIT,COD_PORT',
+            'special_instructions' => 'nullable|string|max:1000',
+        ]);
+
+        $validated['customer_id'] = auth()->id();
+        $validated['expected_departure'] = now()->addDay();
+        $validated['expected_arrival'] = now()->addDays(10);
+        $validated['shipping_cost'] = max(5000000, round($validated['total_weight_kg'] * 2200));
+        $validated['payment_status'] = 'UNPAID';
+        $validated['current_status'] = 'BOOKED';
+
+        try {
+            $shipment = $this->shipmentService->createShipment($validated, auth()->user());
+            return redirect()->route('shipments.show', $shipment->id)
+                ->with('success', "Pesanan pengiriman #{$shipment->shipment_number} berhasil dibuat.");
+        } catch (Throwable $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
     public function show(int $id)
     {
         $shipment = Shipment::with([

@@ -16,6 +16,10 @@
         <a href="{{ route('shipments.create') }}" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
             <i class="fa-solid fa-plus"></i> New Shipment
         </a>
+        @else
+        <button type="button" onclick="document.getElementById('customerOrderModal').classList.remove('hidden')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-box-open"></i> Kirim Barang Baru
+        </button>
         @endif
     </div>
 
@@ -192,4 +196,72 @@
         </div>
     </div>
 </div>
+
+@if(auth()->user()->isCustomer())
+<!-- Customer Quick Cargo & Destination Booking Modal -->
+<div id="customerOrderModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 text-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+                <i class="fa-solid fa-box-open text-emerald-600"></i> Kirim Barang &amp; Pilih Tujuan
+            </h3>
+            <button type="button" onclick="document.getElementById('customerOrderModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        </div>
+        <form action="{{ route('customer.shipments.store') }}" method="POST" class="space-y-3">
+            @csrf
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Barang yang Ingin Dikirim *</label>
+                <input type="text" name="cargo_type" required placeholder="Contoh: Elektronik, Kopi Arabika, Pakaian..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Dikirim Dari (Asal) *</label>
+                    <select name="origin_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}">{{ $loc->city }} ({{ $loc->code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Mau Dikirim Ke Mana *</label>
+                    <select name="destination_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}" {{ $loop->index === 2 ? 'selected' : '' }}>{{ $loc->city }}, {{ $loc->country }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Maskapai / Kapal *</label>
+                    <select name="carrier_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        @foreach($carriers as $c)
+                            <option value="{{ $c->id }}">{{ $c->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Berat Barang (kg) *</label>
+                    <input type="number" step="0.1" min="1" name="total_weight_kg" value="5000" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Metode Pembayaran</label>
+                <select name="payment_method" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="VA_BCA">Transfer Bank / VA BCA</option>
+                    <option value="VA_MANDIRI">Transfer Bank / VA Mandiri</option>
+                    <option value="QRIS">QRIS / E-Wallet</option>
+                    <option value="CREDIT_CARD">Kartu Kredit Korporat</option>
+                    <option value="LETTER_OF_CREDIT">Letter of Credit (L/C)</option>
+                    <option value="COD_PORT">COD Pelabuhan Tujuan</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('customerOrderModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Kirim Barang</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 @endsection

@@ -29,6 +29,7 @@ Route::middleware('auth')->group(function () {
 
     // Shipments
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::post('/customer/shipments', [ShipmentController::class, 'customerStore'])->name('customer.shipments.store');
     Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create')->middleware('role:operator,admin');
     Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store')->middleware('role:operator,admin');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
