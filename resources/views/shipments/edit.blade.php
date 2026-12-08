@@ -77,6 +77,30 @@
                 </div>
             </div>
 
+            <!-- Section 4: Payment & Billing -->
+            <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Metode Pembayaran</label>
+                    <select name="payment_method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        @foreach(['VA_BCA' => 'Transfer Bank / VA BCA', 'VA_MANDIRI' => 'Transfer Bank / VA Mandiri', 'QRIS' => 'QRIS / E-Wallet', 'CREDIT_CARD' => 'Kartu Kredit Korporat', 'LETTER_OF_CREDIT' => 'Letter of Credit (L/C)', 'COD_PORT' => 'COD Pelabuhan Tujuan'] as $pmKey => $pmLbl)
+                            <option value="{{ $pmKey }}" {{ ($shipment->payment_method ?? 'VA_BCA') == $pmKey ? 'selected' : '' }}>{{ $pmLbl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Biaya Ongkir (Rp)</label>
+                    <input type="number" step="1000" name="shipping_cost" value="{{ $shipment->shipping_cost ?? 25000000 }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Status Pembayaran</label>
+                    <select name="payment_status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        @foreach(['UNPAID', 'PENDING', 'PAID'] as $pst)
+                            <option value="{{ $pst }}" {{ ($shipment->payment_status ?? 'UNPAID') == $pst ? 'selected' : '' }}>{{ $pst }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
             <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
                 <a href="{{ route('shipments.show', $shipment->id) }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
                     Cancel

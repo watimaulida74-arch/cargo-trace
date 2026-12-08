@@ -377,6 +377,12 @@
                     </select>
                 </div>
 
+                <!-- Reset Demo Data Button -->
+                <button type="button" onclick="resetDemoData()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-300 hover:text-white text-[11px] font-bold transition flex items-center gap-1 border border-slate-700" title="Kembalikan semua data ke kondisi awal">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+
                 <!-- Logout Button -->
                 <button type="button" onclick="handleLogout()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-700" title="Keluar dan ganti akun">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -401,7 +407,7 @@
                 </div>
 
                 <!-- Navigation Tabs -->
-                <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                <div class="flex items-center flex-wrap gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
                     <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-chart-pie"></i> Dashboard
                     </button>
@@ -413,6 +419,9 @@
                     </button>
                     <button onclick="switchTab('exceptions')" id="tab-exceptions" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Exceptions
+                    </button>
+                    <button onclick="switchTab('payments')" id="tab-payments" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-credit-card text-emerald-400"></i> Pembayaran
                     </button>
                 </div>
             </div>
@@ -647,6 +656,7 @@
                                     <th class="py-3 px-4">Carrier</th>
                                     <th class="py-3 px-4">Status</th>
                                     <th class="py-3 px-4">Schedule / Delay</th>
+                                    <th class="py-3 px-4">Pembayaran</th>
                                     <th class="py-3 px-4 text-right">Actions</th>
                                 </tr>
                             </thead>
@@ -806,20 +816,132 @@
                 </div>
             </div>
 
+            <!-- ========================================== -->
+            <!-- TAB 5: PAYMENTS & BILLING VIEW -->
+            <!-- ========================================== -->
+            <div id="view-payments" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                            <i class="fa-solid fa-credit-card text-emerald-600"></i>
+                            Pembayaran &amp; Metode Billing Pengiriman
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Kelola tagihan ongkos kirim kargo, pilih metode pembayaran (VA Bank, QRIS, L/C, Kartu Kredit, COD), dan konfirmasi lunas.</p>
+                    </div>
+                </div>
+
+                <!-- Billing KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-sky-600 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Tagihan Pengiriman</div>
+                        <div class="text-2xl font-black text-slate-800 mt-1" id="pay-stat-total">Rp 0</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Akumulasi seluruh invoice aktif</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-emerald-500 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sudah Lunas (PAID)</div>
+                        <div class="text-2xl font-black text-emerald-600 mt-1" id="pay-stat-paid">Rp 0</div>
+                        <div class="text-[11px] text-emerald-600 font-semibold mt-1" id="pay-count-paid">0 transaksi lunas</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Menunggu Pembayaran</div>
+                        <div class="text-2xl font-black text-amber-600 mt-1" id="pay-stat-unpaid">Rp 0</div>
+                        <div class="text-[11px] text-amber-600 font-semibold mt-1" id="pay-count-unpaid">0 tagihan belum lunas</div>
+                    </div>
+                </div>
+
+                <!-- Supported Payment Methods Showcase -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-sky-600"></i> Metode Pembayaran yang Didukung
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-building-columns"></i></div>
+                            <div>
+                                <div class="font-bold text-slate-800">Virtual Account</div>
+                                <div class="text-[10px] text-slate-500">BCA, Mandiri, BNI</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-qrcode"></i></div>
+                            <div>
+                                <div class="font-bold text-slate-800">QRIS / E-Wallet</div>
+                                <div class="text-[10px] text-slate-500">GoPay, OVO, DANA</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm shrink-0"><i class="fa-regular fa-credit-card"></i></div>
+                            <div>
+                                <div class="font-bold text-slate-800">Kartu Kredit</div>
+                                <div class="text-[10px] text-slate-500">Visa / Mastercard</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-file-contract"></i></div>
+                            <div>
+                                <div class="font-bold text-slate-800">Letter of Credit</div>
+                                <div class="text-[10px] text-slate-500">Ekspor-Impor (L/C)</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div>
+                                <div class="font-bold text-slate-800">COD Pelabuhan</div>
+                                <div class="text-[10px] text-slate-500">Bayar Saat Tiba</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing & Payment Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">No. Invoice / Resi</th>
+                                    <th class="py-3 px-4">Customer</th>
+                                    <th class="py-3 px-4">Rute &amp; Berat</th>
+                                    <th class="py-3 px-4">Biaya Ongkir</th>
+                                    <th class="py-3 px-4">Metode Pembayaran</th>
+                                    <th class="py-3 px-4">Status Bayar</th>
+                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody" class="divide-y divide-slate-100">
+                                <!-- Injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
     <!-- Modals for Interactive Demo -->
-    <!-- Modal 1: Add Tracking Event -->
+    <!-- Modal 1: Add / Edit Tracking Event -->
     <div id="demoEventModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-xs space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-800 text-sm">Add Tracking Checkpoint</h3>
+                <h3 class="font-bold text-slate-800 text-sm" id="eventModalTitle">Add Tracking Checkpoint</h3>
                 <button onclick="closeModal('demoEventModal')" class="text-slate-400 text-lg">&times;</button>
             </div>
+            <input type="hidden" id="modalEventEditId" value="">
             <div>
                 <label class="block font-bold text-slate-700 uppercase mb-1">Checkpoint Location Name</label>
                 <input type="text" id="modalEventLocation" value="Suez Canal South Terminal" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Event Type</label>
+                <select id="modalEventType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="WAYPOINT_LOG">WAYPOINT_LOG</option>
+                    <option value="TRANSSHIPMENT">TRANSSHIPMENT</option>
+                    <option value="DEPARTURE">DEPARTURE</option>
+                    <option value="CARGO_RECEIVED">CARGO_RECEIVED</option>
+                    <option value="CUSTOMS_CLEARANCE">CUSTOMS_CLEARANCE</option>
+                    <option value="HANDOVER">HANDOVER</option>
+                </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -837,45 +959,267 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('demoEventModal')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-                <button onclick="saveDemoEvent()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold">Save Checkpoint</button>
+                <button onclick="saveDemoEvent()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Save Checkpoint</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal 2: Report Exception -->
+    <!-- Modal 2: Report / Edit Exception -->
     <div id="demoExceptionModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-xs space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-800 text-sm">Flag Shipment Incident</h3>
+                <h3 class="font-bold text-slate-800 text-sm" id="exModalTitle">Flag Shipment Incident</h3>
                 <button onclick="closeModal('demoExceptionModal')" class="text-slate-400 text-lg">&times;</button>
             </div>
+            <input type="hidden" id="modalExEditId" value="">
             <div>
-                <label class="block font-bold text-slate-700 uppercase mb-1">Disruption Type (Slide 8)</label>
-                <select id="modalExType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <option value="CUSTOMS_HOLD">CUSTOMS_HOLD</option>
-                    <option value="WEATHER_DELAY">WEATHER_DELAY</option>
-                    <option value="PORT_CONGESTION">PORT_CONGESTION</option>
-                    <option value="DAMAGED">DAMAGED</option>
-                    <option value="MISROUTED">MISROUTED</option>
-                    <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE</option>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Pilih Shipment</label>
+                <select id="modalExShipmentId" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <!-- Populated dynamically -->
                 </select>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Disruption Type</label>
+                    <select id="modalExType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="CUSTOMS_HOLD">CUSTOMS_HOLD</option>
+                        <option value="WEATHER_DELAY">WEATHER_DELAY</option>
+                        <option value="PORT_CONGESTION">PORT_CONGESTION</option>
+                        <option value="DAMAGED">DAMAGED</option>
+                        <option value="MISROUTED">MISROUTED</option>
+                        <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Severity</label>
+                    <select id="modalExSeverity" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                    </select>
+                </div>
+            </div>
             <div>
-                <label class="block font-bold text-slate-700 uppercase mb-1">Severity</label>
-                <select id="modalExSeverity" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <option value="LOW">LOW</option>
-                    <option value="MEDIUM" selected>MEDIUM</option>
-                    <option value="HIGH">HIGH</option>
-                    <option value="CRITICAL">CRITICAL</option>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Status Penanganan</label>
+                <select id="modalExStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="OPEN">OPEN</option>
+                    <option value="INVESTIGATING">INVESTIGATING</option>
+                    <option value="RESOLVED">RESOLVED</option>
                 </select>
             </div>
             <div>
                 <label class="block font-bold text-slate-700 uppercase mb-1">Incident Narrative</label>
-                <textarea id="modalExDesc" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="Describe the physical disruption and estimated schedule effect..."></textarea>
+                <textarea id="modalExDesc" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="Jelaskan kendala pengiriman secara singkat..."></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('demoExceptionModal')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-                <button onclick="saveDemoException()" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Submit Incident</button>
+                <button onclick="saveDemoException()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">Simpan Incident</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Create / Edit Shipment (with Payment Method!) -->
+    <div id="shipmentFormModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 text-xs space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-800 text-base flex items-center gap-2" id="shipmentModalTitle">
+                    <i class="fa-solid fa-box-open text-sky-600"></i> Tambah Pengiriman Baru
+                </h3>
+                <button onclick="closeModal('shipmentFormModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+
+            <input type="hidden" id="sfEditId" value="">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">No. Resi (Shipment Number)</label>
+                    <input type="text" id="sfNumber" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Customer / Pemilik Barang</label>
+                    <select id="sfCustomer" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="3|PT Nusantara Tech Logistics">PT Nusantara Tech Logistics</option>
+                        <option value="4|Global Asia Retail Ltd">Global Asia Retail Ltd</option>
+                        <option value="5|PT Samudra Ekspor Nusantara">PT Samudra Ekspor Nusantara</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Pelabuhan Asal (Origin)</label>
+                    <select id="sfOrigin" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Pelabuhan Tujuan (Destination)</label>
+                    <select id="sfDest" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Jenis Muatan / Komoditas</label>
+                    <input type="text" id="sfCargo" placeholder="Contoh: Elektronik, Kopi Arabika, Tekstil..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Berat Kotor (kg)</label>
+                    <input type="number" id="sfWeight" value="12000" min="1" oninput="autoCalcShippingCost()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Maskapai / Carrier</label>
+                    <select id="sfCarrier" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="Maersk Line Global|MAEU">Maersk Line Global (MAEU)</option>
+                        <option value="Evergreen Marine Corp|EVER">Evergreen Marine Corp (EVER)</option>
+                        <option value="MSC Mediterranean|MSCU">MSC Mediterranean (MSCU)</option>
+                        <option value="DHL Global Forwarding|DHLG">DHL Global Forwarding (DHLG)</option>
+                        <option value="CMA CGM Logistics|CMAC">CMA CGM Logistics (CMAC)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Status Pengiriman</label>
+                    <select id="sfStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+                        <option value="CREATED">CREATED</option>
+                        <option value="BOOKED" selected>BOOKED</option>
+                        <option value="PICKED_UP">PICKED_UP</option>
+                        <option value="IN_TRANSIT">IN_TRANSIT</option>
+                        <option value="DELIVERED">DELIVERED</option>
+                        <option value="EXCEPTION">EXCEPTION</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Delay (Jam)</label>
+                    <input type="number" step="0.5" min="0" id="sfDelay" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                </div>
+            </div>
+
+            <!-- Billing & Payment Info inside Shipment Form -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="font-bold text-slate-700 uppercase text-[10px] flex items-center gap-1.5">
+                    <i class="fa-solid fa-credit-card text-emerald-600"></i> Rincian Biaya &amp; Metode Pembayaran
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 text-[10px]">Metode Pembayaran</label>
+                        <select id="sfPayMethod" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                            <option value="VA_BCA">Transfer Bank / VA BCA</option>
+                            <option value="VA_MANDIRI">Transfer Bank / VA Mandiri</option>
+                            <option value="QRIS">QRIS / E-Wallet</option>
+                            <option value="CREDIT_CARD">Kartu Kredit Korporat</option>
+                            <option value="LETTER_OF_CREDIT">Letter of Credit (L/C)</option>
+                            <option value="COD_PORT">COD Pelabuhan Tujuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 text-[10px]">Biaya Ongkir (Rp)</label>
+                        <input type="number" id="sfCost" value="25000000" step="50000" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1 text-[10px]">Status Bayar</label>
+                        <select id="sfPayStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="UNPAID">UNPAID (Belum Bayar)</option>
+                            <option value="PENDING">PENDING (Menunggu Verifikasi)</option>
+                            <option value="PAID">PAID (Lunas)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('shipmentFormModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">Batal</button>
+                <button type="button" onclick="saveShipmentForm()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pengiriman
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Interactive Payment & Method Checkout Modal -->
+    <div id="paymentModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 text-xs space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-emerald-600"></i> Pembayaran Ongkos Kirim
+                    </h3>
+                    <div class="text-[11px] text-slate-500 font-mono" id="pmInvoiceLabel">INV-CT-2024-8891</div>
+                </div>
+                <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+
+            <input type="hidden" id="pmShipmentId" value="">
+
+            <!-- Summary Box -->
+            <div class="p-4 rounded-xl bg-gradient-to-r from-slate-900 to-sky-950 text-white flex items-center justify-between">
+                <div>
+                    <div class="text-[10px] text-sky-300 font-bold uppercase">Total Tagihan</div>
+                    <div class="text-xl font-black font-mono mt-0.5" id="pmAmountDisplay">Rp 28.500.000</div>
+                    <div class="text-[10px] text-slate-300 mt-0.5" id="pmRouteLabel">Jakarta &rarr; Rotterdam</div>
+                </div>
+                <span id="pmCurrentStatusBadge" class="px-3 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">UNPAID</span>
+            </div>
+
+            <!-- Edit nominal & status (for Admin / Operator) -->
+            <div id="pmAdminEditRow" class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                    <label class="block font-bold text-slate-700 text-[10px] uppercase mb-1">Edit Nominal (Rp)</label>
+                    <input type="number" id="pmEditCost" oninput="document.getElementById('pmAmountDisplay').textContent = formatRupiah(this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono font-bold bg-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 text-[10px] uppercase mb-1">Edit Status Bayar</label>
+                    <select id="pmEditStatus" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-bold bg-white">
+                        <option value="UNPAID">UNPAID</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="PAID">PAID</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Select Payment Method -->
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-2 text-[10px]">Pilih Metode Pembayaran</label>
+                <div class="grid grid-cols-2 gap-2" id="pmMethodOptions">
+                    <button type="button" onclick="selectPaymentMethodInModal('VA_BCA')" data-method="VA_BCA" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-building-columns text-blue-600 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">VA BCA</div><div class="text-[10px] text-slate-400">Otomatis 24 Jam</div></div>
+                    </button>
+                    <button type="button" onclick="selectPaymentMethodInModal('VA_MANDIRI')" data-method="VA_MANDIRI" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-building-columns text-amber-600 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">VA Mandiri</div><div class="text-[10px] text-slate-400">Livin / ATM Bersama</div></div>
+                    </button>
+                    <button type="button" onclick="selectPaymentMethodInModal('QRIS')" data-method="QRIS" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-purple-600 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">QRIS / E-Wallet</div><div class="text-[10px] text-slate-400">Scan Instan</div></div>
+                    </button>
+                    <button type="button" onclick="selectPaymentMethodInModal('CREDIT_CARD')" data-method="CREDIT_CARD" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-regular fa-credit-card text-sky-600 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">Kartu Kredit</div><div class="text-[10px] text-slate-400">Visa / Mastercard</div></div>
+                    </button>
+                    <button type="button" onclick="selectPaymentMethodInModal('LETTER_OF_CREDIT')" data-method="LETTER_OF_CREDIT" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-contract text-amber-700 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">Letter of Credit</div><div class="text-[10px] text-slate-400">Bank Ekspor-Impor</div></div>
+                    </button>
+                    <button type="button" onclick="selectPaymentMethodInModal('COD_PORT')" data-method="COD_PORT" class="pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-hand-holding-dollar text-emerald-600 text-sm"></i>
+                        <div><div class="font-bold text-slate-800">COD Pelabuhan</div><div class="text-[10px] text-slate-400">Bayar Saat Bongkar</div></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Payment Instruction Preview -->
+            <div id="pmInstructionBox" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-700">
+                <!-- Filled dynamically by JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('paymentModal')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Tutup</button>
+                <button type="button" onclick="savePaymentChanges(false)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Simpan Metode</button>
+                <button type="button" onclick="savePaymentChanges(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i> Konfirmasi Bayar (Lunas)
+                </button>
             </div>
         </div>
     </div>
@@ -925,7 +1269,31 @@
             'GROUP_C': { name: 'Group C (Southeast Asia -> Australia)', threshold: 24.0, primaryEx: 'DOCUMENTATION_ISSUE' }
         };
 
-        let shipments = [
+        const portsCatalog = [
+            { code: 'IDTPP', name: 'Port of Tanjung Priok', city: 'Jakarta', country: 'Indonesia', lat: -6.103814, lng: 106.883713 },
+            { code: 'SGSIN', name: 'Port of Singapore', city: 'Singapore', country: 'Singapore', lat: 1.2644, lng: 103.8220 },
+            { code: 'NLRTM', name: 'Port of Rotterdam', city: 'Rotterdam', country: 'Netherlands', lat: 51.9546, lng: 4.1458 },
+            { code: 'USLAX', name: 'Port of Los Angeles', city: 'Los Angeles', country: 'United States', lat: 33.74318, lng: -118.2673 },
+            { code: 'AUMEL', name: 'Port of Melbourne', city: 'Melbourne', country: 'Australia', lat: -37.8283, lng: 144.9189 },
+            { code: 'DEHAM', name: 'Port of Hamburg', city: 'Hamburg', country: 'Germany', lat: 53.5324, lng: 9.9678 },
+            { code: 'CNSHA', name: 'Port of Shanghai', city: 'Shanghai', country: 'China', lat: 31.3586, lng: 121.6114 },
+            { code: 'AEJEA', name: 'Port of Jebel Ali', city: 'Dubai', country: 'UAE', lat: 25.0112, lng: 55.0611 }
+        ];
+
+        const paymentMethodLabels = {
+            'VA_BCA': 'Transfer Bank / VA BCA',
+            'VA_MANDIRI': 'Transfer Bank / VA Mandiri',
+            'QRIS': 'QRIS / E-Wallet',
+            'CREDIT_CARD': 'Kartu Kredit Korporat',
+            'LETTER_OF_CREDIT': 'Letter of Credit (L/C)',
+            'COD_PORT': 'COD Pelabuhan Tujuan'
+        };
+
+        function formatRupiah(num) {
+            return 'Rp ' + (parseInt(num, 10) || 0).toLocaleString('id-ID');
+        }
+
+        const defaultShipments = [
             {
                 id: 1,
                 shipment_number: 'CT-2024-8891',
@@ -950,6 +1318,9 @@
                 delay_severity: 'MEDIUM',
                 expected_arrival: '2026-12-05 10:00',
                 estimated_arrival: '2026-12-06 00:00',
+                payment_method: 'LETTER_OF_CREDIT',
+                shipping_cost: 42500000,
+                payment_status: 'PAID',
                 events: [
                     { id: 101, status: 'CREATED', type: 'BOOKING_CONFIRMED', name: 'Tanjung Priok Container Terminal', lat: -6.1038, lng: 106.8837, time: '2026-11-20 09:00', notes: 'Booking confirmed and accepted.' },
                     { id: 102, status: 'PICKED_UP', type: 'CARGO_RECEIVED', name: 'Tanjung Priok Berth 3', lat: -6.1042, lng: 106.8845, time: '2026-11-21 14:30', notes: 'Loaded on vessel Maersk Mc-Kinney.' },
@@ -981,6 +1352,9 @@
                 delay_severity: 'HIGH',
                 expected_arrival: '2026-12-08 18:00',
                 estimated_arrival: '2026-12-09 20:00',
+                payment_method: 'VA_MANDIRI',
+                shipping_cost: 68000000,
+                payment_status: 'PENDING',
                 events: [
                     { id: 201, status: 'CREATED', type: 'CLEARANCE', name: 'Port of Singapore Brani Terminal', lat: 1.2644, lng: 103.8220, time: '2026-11-22 10:00', notes: 'Hazardous cargo clearance authorized.' },
                     { id: 202, status: 'IN_TRANSIT', type: 'OCEAN_CROSSING', name: 'Mid-Pacific Navigation Corridor', lat: 22.4000, lng: -168.1000, time: '2026-11-27 06:45', notes: 'Vessel rerouted south due to Severe Pacific storm.', is_exception: true }
@@ -1010,6 +1384,9 @@
                 delay_severity: 'LOW',
                 expected_arrival: '2026-12-04 12:00',
                 estimated_arrival: '2026-12-04 16:00',
+                payment_method: 'QRIS',
+                shipping_cost: 19500000,
+                payment_status: 'UNPAID',
                 events: [
                     { id: 301, status: 'IN_TRANSIT', type: 'DEPARTURE', name: 'Java Sea Berth', lat: -6.1038, lng: 106.8837, time: '2026-11-25 08:00', notes: 'En route to Melbourne Swanson Dock.' }
                 ]
@@ -1038,6 +1415,9 @@
                 delay_severity: 'NONE',
                 expected_arrival: '2026-11-27 16:00',
                 estimated_arrival: '2026-11-27 16:00',
+                payment_method: 'CREDIT_CARD',
+                shipping_cost: 31200000,
+                payment_status: 'PAID',
                 events: [
                     { id: 401, status: 'DELIVERED', type: 'HANDOVER', name: 'Singapore Changi Cold Chain Hub', lat: 1.3644, lng: 103.9915, time: '2026-11-27 16:20', notes: 'Consignee received and verified temperature records.' }
                 ]
@@ -1066,11 +1446,14 @@
                 delay_severity: 'NONE',
                 expected_arrival: '2026-12-24 08:00',
                 estimated_arrival: '2026-12-24 08:00',
+                payment_method: 'VA_BCA',
+                shipping_cost: 38750000,
+                payment_status: 'UNPAID',
                 events: []
             }
         ];
 
-        let exceptions = [
+        const defaultExceptions = [
             {
                 id: 1,
                 shipment_id: 1,
@@ -1106,11 +1489,55 @@
             }
         ];
 
+        let shipments = [];
+        let exceptions = [];
+
+        function loadAppState() {
+            try {
+                const sRaw = localStorage.getItem('cargotrace_shipments_v3');
+                const eRaw = localStorage.getItem('cargotrace_exceptions_v3');
+                shipments = sRaw ? JSON.parse(sRaw) : JSON.parse(JSON.stringify(defaultShipments));
+                exceptions = eRaw ? JSON.parse(eRaw) : JSON.parse(JSON.stringify(defaultExceptions));
+            } catch (e) {
+                shipments = JSON.parse(JSON.stringify(defaultShipments));
+                exceptions = JSON.parse(JSON.stringify(defaultExceptions));
+            }
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem('cargotrace_shipments_v3', JSON.stringify(shipments));
+                localStorage.setItem('cargotrace_exceptions_v3', JSON.stringify(exceptions));
+            } catch (e) {}
+        }
+
+        function resetDemoData() {
+            if (confirm('Kembalikan seluruh data pengiriman, checkpoint, exception, dan pembayaran ke data awal?')) {
+                localStorage.removeItem('cargotrace_shipments_v3');
+                localStorage.removeItem('cargotrace_exceptions_v3');
+                loadAppState();
+                selectedShipmentId = shipments[0] ? shipments[0].id : 1;
+                refreshAllViews();
+            }
+        }
+
+        loadAppState();
+
         let leafletMap = null;
         let mapLayerGroup = null;
-        let selectedShipmentId = 1;
+        let selectedShipmentId = shipments[0] ? shipments[0].id : 1;
         let statusChartInst = null;
         let carrierChartInst = null;
+        let activePaymentMethodSelected = 'VA_BCA';
+
+        function refreshAllViews() {
+            renderShipmentsTable();
+            renderExceptions();
+            renderPaymentsTable();
+            populateMapShipmentOptions();
+            if (leafletMap) renderMapForShipment();
+            updateCharts();
+        }
 
         // Login Handlers
         function loginAsDemo(roleKey) {
@@ -1215,7 +1642,10 @@
 
             renderShipmentsTable();
             renderExceptions();
+            renderPaymentsTable();
             populateMapShipmentOptions();
+            if (leafletMap) renderMapForShipment();
+            updateCharts();
         }
 
         // Scenario Preset Selector Logic (Slide 23)
@@ -1232,15 +1662,17 @@
                 }
             });
 
+            saveAppState();
             renderShipmentsTable();
             runDelayCalculator();
         }
 
         // Tab Navigation
         function switchTab(tabId) {
-            ['dashboard', 'shipments', 'map-view', 'exceptions'].forEach(t => {
+            ['dashboard', 'shipments', 'map-view', 'exceptions', 'payments'].forEach(t => {
                 const v = document.getElementById(`view-${t}`);
                 const b = document.getElementById(`tab-${t}`);
+                if (!v || !b) return;
                 if (t === tabId) {
                     v.classList.remove('hidden');
                     b.classList.add('active');
@@ -1253,6 +1685,15 @@
             if (tabId === 'map-view' && leafletMap) {
                 setTimeout(() => { leafletMap.invalidateSize(); renderMapForShipment(); }, 150);
             }
+            if (tabId === 'payments') {
+                renderPaymentsTable();
+            }
+        }
+
+        function getPayStatusBadge(st) {
+            if (st === 'PAID') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (st === 'PENDING') return 'bg-amber-100 text-amber-800 border-amber-200';
+            return 'bg-rose-100 text-rose-800 border-rose-200';
         }
 
         // Render Shipments
@@ -1263,11 +1704,12 @@
             const statusF = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : '';
             const delayF = document.getElementById('delayFilter') ? document.getElementById('delayFilter').value : '';
 
-            let list = shipments;
+            let baseList = shipments;
             if (currentRole === 'customer') {
-                list = list.filter(s => s.customer_id === 3);
+                baseList = baseList.filter(s => s.customer_id === 3);
             }
 
+            let list = baseList;
             if (search) {
                 list = list.filter(s => s.shipment_number.toLowerCase().includes(search) || s.cargo_type.toLowerCase().includes(search));
             }
@@ -1295,6 +1737,14 @@
                     ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]"><i class="fa-solid fa-triangle-exclamation"></i> +${s.delay_hours}h (${s.delay_severity})</span>`
                     : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]"><i class="fa-solid fa-check"></i> On-Time</span>`;
 
+                const pMethodLabel = paymentMethodLabels[s.payment_method] || s.payment_method || 'Transfer Bank';
+                const pStatus = s.payment_status || 'UNPAID';
+                const payCell = `
+                    <div class="font-mono font-bold text-slate-800">${formatRupiah(s.shipping_cost || 25000000)}</div>
+                    <div class="text-[10px] text-slate-500">${pMethodLabel}</div>
+                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded border text-[9px] font-bold ${getPayStatusBadge(pStatus)}">${pStatus}</span>
+                `;
+
                 tr.innerHTML = `
                     <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
                         <button onclick="viewShipmentOnMap(${s.id})" class="text-sky-600 hover:underline text-left">
@@ -1315,17 +1765,24 @@
                     </td>
                     <td class="py-3.5 px-4">${statusBadge}</td>
                     <td class="py-3.5 px-4">${delayBadge}</td>
+                    <td class="py-3.5 px-4">${payCell}</td>
                     <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="viewShipmentOnMap(${s.id})" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white transition font-bold" title="Open Map & Timeline">
+                        <button onclick="viewShipmentOnMap(${s.id})" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white transition font-bold" title="Buka Peta & Timeline">
                             <i class="fa-solid fa-map-location-dot"></i>
                         </button>
+                        <button onclick="openPaymentModal(${s.id})" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition font-bold" title="Pembayaran & Metode Bayar">
+                            <i class="fa-solid fa-credit-card"></i>
+                        </button>
                         ${currentRole !== 'customer' ? `
-                            <button onclick="triggerLifecycleTransition(${s.id})" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition font-bold" title="Advance Lifecycle Status">
+                            <button onclick="openEditShipmentModal(${s.id})" class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition font-bold" title="Edit Data Shipment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="triggerLifecycleTransition(${s.id})" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition font-bold" title="Naikkan Status Lifecycle">
                                 <i class="fa-solid fa-forward-step"></i>
                             </button>
                         ` : ''}
                         ${currentRole === 'admin' ? `
-                            <button onclick="deleteShipment(${s.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition font-bold" title="Soft-delete">
+                            <button onclick="deleteShipment(${s.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition font-bold" title="Hapus (Soft-delete)">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         ` : ''}
@@ -1334,12 +1791,91 @@
                 tbody.appendChild(tr);
             });
 
-            // Update KPI stats
-            document.getElementById('stat-total').textContent = list.length;
-            document.getElementById('stat-intransit').textContent = list.filter(s => s.current_status === 'IN_TRANSIT').length;
-            document.getElementById('stat-delivered').textContent = list.filter(s => s.current_status === 'DELIVERED').length;
-            document.getElementById('stat-delayed').textContent = list.filter(s => s.is_delayed).length;
-            document.getElementById('stat-delay-rate').textContent = list.length > 0 ? Math.round((list.filter(s => s.is_delayed).length / list.length) * 100) + '%' : '0%';
+            // Update KPI stats based on baseList
+            document.getElementById('stat-total').textContent = baseList.length;
+            document.getElementById('stat-intransit').textContent = baseList.filter(s => s.current_status === 'IN_TRANSIT').length;
+            document.getElementById('stat-delivered').textContent = baseList.filter(s => s.current_status === 'DELIVERED').length;
+            document.getElementById('stat-delayed').textContent = baseList.filter(s => s.is_delayed).length;
+            document.getElementById('stat-delay-rate').textContent = baseList.length > 0 ? Math.round((baseList.filter(s => s.is_delayed).length / baseList.length) * 100) + '%' : '0%';
+        }
+
+        function renderPaymentsTable() {
+            const tbody = document.getElementById('paymentsTableBody');
+            if (!tbody) return;
+
+            let list = shipments;
+            if (currentRole === 'customer') {
+                list = list.filter(s => s.customer_id === 3);
+            }
+
+            let totalAmt = 0, paidAmt = 0, unpaidAmt = 0;
+            let paidCount = 0, unpaidCount = 0;
+
+            tbody.innerHTML = '';
+            list.forEach(s => {
+                const cost = parseInt(s.shipping_cost || 25000000, 10);
+                const pStatus = s.payment_status || 'UNPAID';
+                const pMethod = paymentMethodLabels[s.payment_method] || s.payment_method || 'Transfer Bank / VA BCA';
+
+                totalAmt += cost;
+                if (pStatus === 'PAID') {
+                    paidAmt += cost;
+                    paidCount++;
+                } else {
+                    unpaidAmt += cost;
+                    unpaidCount++;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-mono">
+                        <div class="font-bold text-slate-900">INV-${s.shipment_number}</div>
+                        <div class="text-[10px] text-slate-400">Resi: ${s.shipment_number}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">${s.customer_name}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-700">${s.origin_city} &rarr; ${s.dest_city}</div>
+                        <div class="text-[10px] text-slate-400">${(s.weight_kg || 0).toLocaleString()} kg &bull; ${s.carrier_name}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${formatRupiah(cost)}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-700">${pMethod}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold border ${getPayStatusBadge(pStatus)}">${pStatus}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <button onclick="openPaymentModal(${s.id})" class="px-3 py-1.5 rounded-xl ${pStatus === 'PAID' ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-500'} font-bold text-[11px] transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid ${pStatus === 'PAID' ? 'fa-pen-to-square' : 'fa-credit-card'}"></i>
+                            ${pStatus === 'PAID' ? 'Edit / Rincian' : 'Bayar Sekarang'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('pay-stat-total').textContent = formatRupiah(totalAmt);
+            document.getElementById('pay-stat-paid').textContent = formatRupiah(paidAmt);
+            document.getElementById('pay-stat-unpaid').textContent = formatRupiah(unpaidAmt);
+            document.getElementById('pay-count-paid').textContent = `${paidCount} transaksi lunas`;
+            document.getElementById('pay-count-unpaid').textContent = `${unpaidCount} tagihan menunggu pembayaran`;
+        }
+
+        function updateCharts() {
+            if (!statusChartInst || !carrierChartInst) return;
+            const list = currentRole === 'customer' ? shipments.filter(s => s.customer_id === 3) : shipments;
+
+            const statusLabels = ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'EXCEPTION'];
+            statusChartInst.data.datasets[0].data = statusLabels.map(lbl => list.filter(s => s.current_status === lbl).length);
+            statusChartInst.update();
+
+            const carrierMap = {};
+            list.forEach(s => {
+                const shortName = (s.carrier_name || 'Other').split(' ')[0];
+                carrierMap[shortName] = (carrierMap[shortName] || 0) + 1;
+            });
+            carrierChartInst.data.labels = Object.keys(carrierMap);
+            carrierChartInst.data.datasets[0].data = Object.values(carrierMap);
+            carrierChartInst.update();
         }
 
         function getStatusStyle(st) {
@@ -1677,9 +2213,11 @@
                 }
             }
 
-            // Update Specs widget with vessel visual card
+            // Update Specs widget with vessel visual card & payment info
             const specs = document.getElementById('mapShipmentSpecs');
             if (specs) {
+                const pStatus = s.payment_status || 'UNPAID';
+                const pMethod = paymentMethodLabels[s.payment_method] || s.payment_method || 'Transfer Bank';
                 specs.innerHTML = `
                     <div class="relative rounded-xl overflow-hidden mb-3 h-28 bg-slate-900">
                         <img src="public/images/cargo-ship-hero.jpg" alt="Vessel ${s.carrier_name}" class="w-full h-full object-cover opacity-80">
@@ -1694,14 +2232,21 @@
                             </span>
                         </div>
                     </div>
-                    <div class="font-bold text-slate-800 text-sm mb-2">${s.shipment_number} - Details</div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="font-bold text-slate-800 text-sm">${s.shipment_number} - Details</div>
+                        ${currentRole !== 'customer' ? `
+                            <button onclick="openEditShipmentModal(${s.id})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[10px] transition">
+                                <i class="fa-solid fa-pen-to-square mr-0.5"></i> Edit
+                            </button>
+                        ` : ''}
+                    </div>
                     <div class="flex justify-between py-1 border-b border-slate-100">
                         <span class="text-slate-500">Commodity</span>
                         <span class="font-semibold text-slate-800 text-right">${s.cargo_type}</span>
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-100">
                         <span class="text-slate-500">Gross Weight</span>
-                        <span class="font-mono font-bold text-slate-800">${s.weight_kg.toLocaleString()} kg</span>
+                        <span class="font-mono font-bold text-slate-800">${(s.weight_kg || 0).toLocaleString()} kg</span>
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-100">
                         <span class="text-slate-500">Carrier Line</span>
@@ -1713,13 +2258,26 @@
                             ${s.is_delayed ? `Delayed +${s.delay_hours}h (${s.delay_severity})` : 'On-Time'}
                         </span>
                     </div>
+                    <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                        <span class="text-slate-500">Ongkir &amp; Bayar</span>
+                        <div class="text-right">
+                            <span class="font-mono font-bold text-slate-800">${formatRupiah(s.shipping_cost || 25000000)}</span>
+                            <span class="ml-1 px-1.5 py-0.5 rounded border text-[9px] font-bold ${getPayStatusBadge(pStatus)}">${pStatus}</span>
+                            <div class="text-[10px] text-slate-400">${pMethod}</div>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="openPaymentModal(${s.id})" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-credit-card"></i> ${pStatus === 'PAID' ? 'Rincian & Metode Pembayaran' : 'Pilih Metode & Bayar Tagihan'}
+                        </button>
+                    </div>
                 `;
             }
 
             const wCity = document.getElementById('mapWeatherCity');
             if (wCity) wCity.textContent = `${s.dest_name} (${s.dest_country})`;
 
-            // Timeline
+            // Timeline with Edit & Delete controls for Admin/Operator
             const tl = document.getElementById('timelineContainer');
             if (tl) {
                 tl.innerHTML = '';
@@ -1732,9 +2290,19 @@
                                 <div class="w-2 h-2 rounded-full ${ev.is_exception ? 'bg-rose-500' : 'bg-sky-600'}"></div>
                             </div>
                             <div class="flex-1 p-3 rounded-xl border ${ev.is_exception ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200'} text-xs">
-                                <div class="flex justify-between font-bold text-slate-800">
+                                <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-800">
                                     <span>${ev.name} &bull; <span class="text-[10px] uppercase ${ev.is_exception ? 'text-rose-600' : 'text-sky-600'}">${ev.type}</span></span>
-                                    <span class="font-mono text-slate-400 text-[10px]">${ev.time} UTC</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono text-slate-400 text-[10px]">${ev.time} UTC</span>
+                                        ${currentRole !== 'customer' ? `
+                                            <button onclick="openEditEventModal(${ev.id})" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-amber-700 hover:bg-amber-50 text-[10px]" title="Edit Checkpoint">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
+                                            <button onclick="deleteEvent(${ev.id})" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-rose-600 hover:bg-rose-50 text-[10px]" title="Hapus Checkpoint">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
                                 </div>
                                 <p class="text-slate-600 mt-1">${ev.notes}</p>
                             </div>
@@ -1755,7 +2323,8 @@
 
             let list = exceptions;
             if (currentRole === 'customer') {
-                list = list.filter(ex => ex.shipment_id === 1 || ex.shipment_id === 3);
+                const myShipIds = shipments.filter(s => s.customer_id === 3).map(s => s.id);
+                list = list.filter(ex => myShipIds.includes(ex.shipment_id));
             }
 
             list.forEach(ex => {
@@ -1769,7 +2338,7 @@
                                 <div class="text-[10px] text-slate-400">Detected: ${ex.detected_at} UTC</div>
                             </div>
                             <div class="flex gap-1">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ex.severity === 'HIGH' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${ex.severity}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ex.severity === 'HIGH' || ex.severity === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${ex.severity}</span>
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ex.status === 'RESOLVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${ex.status}</span>
                             </div>
                         </div>
@@ -1777,11 +2346,16 @@
                         <p class="text-slate-600 mt-1">${ex.description}</p>
                         ${ex.resolution_notes ? `<div class="mt-2 p-2 rounded-lg bg-emerald-50 text-emerald-800 text-[11px]"><strong>Resolved:</strong> ${ex.resolution_notes}</div>` : ''}
                     </div>
-                    ${ex.status !== 'RESOLVED' && currentRole !== 'customer' ? `
-                        <div class="pt-2 border-t border-slate-100 flex justify-end">
-                            <button onclick="resolveException(${ex.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
-                                <i class="fa-solid fa-check mr-1"></i> Resolve Exception
+                    ${currentRole !== 'customer' ? `
+                        <div class="pt-2 border-t border-slate-100 flex justify-end gap-2">
+                            <button onclick="openEditExceptionModal(${ex.id})" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
                             </button>
+                            ${ex.status !== 'RESOLVED' ? `
+                                <button onclick="resolveException(${ex.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                                    <i class="fa-solid fa-check mr-1"></i> Resolve
+                                </button>
+                            ` : ''}
                         </div>
                     ` : ''}
                 `;
@@ -1795,10 +2369,11 @@
         function resolveException(id) {
             const ex = exceptions.find(e => e.id === id);
             if (!ex) return;
-            const notes = prompt("Enter resolution summary / action taken:", "Documentation verified and cargo released by authority.");
+            const notes = prompt("Masukkan catatan penyelesaian kendala:", "Dokumen telah diverifikasi dan kontainer dilepas oleh otoritas pelabuhan.");
             if (notes) {
                 ex.status = 'RESOLVED';
                 ex.resolution_notes = notes;
+                saveAppState();
                 renderExceptions();
             }
         }
@@ -1846,72 +2421,477 @@
 
             const next = transitions[s.current_status];
             if (!next) {
-                alert(`Status ${s.current_status} adalah status terminal! Sesuai aturan Slide 6, status terminal tidak dapat kembali ke awal.`);
+                alert(`Status ${s.current_status} adalah status terminal! Status terminal tidak dapat diubah lagi.`);
                 return;
             }
 
             if (confirm(`Ubah status pengiriman #${s.shipment_number} dari ${s.current_status} menjadi ${next}?`)) {
                 s.current_status = next;
-                renderShipmentsTable();
+                saveAppState();
+                refreshAllViews();
             }
         }
 
         function deleteShipment(id) {
-            if (confirm("Soft-delete shipment ini dari database?")) {
+            if (confirm("Hapus shipment ini dari daftar aktif (Soft-delete)?")) {
                 shipments = shipments.filter(s => s.id !== id);
-                renderShipmentsTable();
-                populateMapShipmentOptions();
+                exceptions = exceptions.filter(ex => ex.shipment_id !== id);
+                if (selectedShipmentId === id && shipments.length > 0) {
+                    selectedShipmentId = shipments[0].id;
+                }
+                saveAppState();
+                refreshAllViews();
             }
         }
 
         // Modal Helpers
-        function openAddEventModal() { document.getElementById('demoEventModal').classList.remove('hidden'); }
-        function openReportExceptionModal() { document.getElementById('demoExceptionModal').classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // ==========================================
+        // CREATE & EDIT SHIPMENT MODAL
+        // ==========================================
+        function populatePortDropdowns(selectedOriginCity, selectedDestCity) {
+            const origSel = document.getElementById('sfOrigin');
+            const destSel = document.getElementById('sfDest');
+            if (!origSel || !destSel) return;
+            origSel.innerHTML = '';
+            destSel.innerHTML = '';
+            portsCatalog.forEach(p => {
+                const o1 = document.createElement('option');
+                o1.value = p.code;
+                o1.textContent = `${p.city} - ${p.name} (${p.code})`;
+                if (p.city === selectedOriginCity || p.code === selectedOriginCity) o1.selected = true;
+                origSel.appendChild(o1);
+
+                const o2 = document.createElement('option');
+                o2.value = p.code;
+                o2.textContent = `${p.city} - ${p.name} (${p.code})`;
+                if (p.city === selectedDestCity || p.code === selectedDestCity) o2.selected = true;
+                destSel.appendChild(o2);
+            });
+        }
+
+        function autoCalcShippingCost() {
+            const editId = document.getElementById('sfEditId').value;
+            if (editId) return; // Don't overwrite manual cost when editing
+            const w = parseFloat(document.getElementById('sfWeight').value) || 0;
+            const estCost = Math.max(5000000, Math.round((w * 2200) / 50000) * 50000);
+            document.getElementById('sfCost').value = estCost;
+        }
+
+        function openNewShipmentModal() {
+            document.getElementById('sfEditId').value = '';
+            document.getElementById('shipmentModalTitle').innerHTML = '<i class="fa-solid fa-box-open text-sky-600"></i> Tambah Pengiriman Baru';
+            const randNum = Math.floor(1000 + Math.random() * 8999);
+            document.getElementById('sfNumber').value = `CT-2026-${randNum}`;
+            document.getElementById('sfCustomer').selectedIndex = 0;
+            populatePortDropdowns('Jakarta', 'Rotterdam');
+            document.getElementById('sfCargo').value = 'General Containerized Cargo';
+            document.getElementById('sfWeight').value = 12000;
+            document.getElementById('sfCarrier').selectedIndex = 0;
+            document.getElementById('sfStatus').value = 'BOOKED';
+            document.getElementById('sfDelay').value = 0;
+            document.getElementById('sfPayMethod').value = 'VA_BCA';
+            document.getElementById('sfCost').value = 26400000;
+            document.getElementById('sfPayStatus').value = 'UNPAID';
+            document.getElementById('shipmentFormModal').classList.remove('hidden');
+        }
+
+        function openEditShipmentModal(id) {
+            const s = shipments.find(item => item.id === id);
+            if (!s) return;
+
+            document.getElementById('sfEditId').value = s.id;
+            document.getElementById('shipmentModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Edit Pengiriman ${s.shipment_number}`;
+            document.getElementById('sfNumber').value = s.shipment_number;
+
+            const custSel = document.getElementById('sfCustomer');
+            const custVal = `${s.customer_id}|${s.customer_name}`;
+            if (![...custSel.options].some(o => o.value === custVal)) {
+                const opt = document.createElement('option');
+                opt.value = custVal;
+                opt.textContent = s.customer_name;
+                custSel.appendChild(opt);
+            }
+            custSel.value = custVal;
+
+            populatePortDropdowns(s.origin_city, s.dest_city);
+            document.getElementById('sfCargo').value = s.cargo_type || '';
+            document.getElementById('sfWeight').value = s.weight_kg || 10000;
+
+            const carSel = document.getElementById('sfCarrier');
+            const carVal = `${s.carrier_name}|${s.carrier_code}`;
+            if ([...carSel.options].some(o => o.value === carVal)) {
+                carSel.value = carVal;
+            }
+            document.getElementById('sfStatus').value = s.current_status;
+            document.getElementById('sfDelay').value = s.delay_hours || 0;
+            document.getElementById('sfPayMethod').value = s.payment_method || 'VA_BCA';
+            document.getElementById('sfCost').value = s.shipping_cost || 25000000;
+            document.getElementById('sfPayStatus').value = s.payment_status || 'UNPAID';
+            document.getElementById('shipmentFormModal').classList.remove('hidden');
+        }
+
+        function saveShipmentForm() {
+            const editId = document.getElementById('sfEditId').value;
+            const num = document.getElementById('sfNumber').value.trim();
+            if (!num) { alert('Nomor resi wajib diisi!'); return; }
+
+            const [custIdStr, custName] = document.getElementById('sfCustomer').value.split('|');
+            const origPort = portsCatalog.find(p => p.code === document.getElementById('sfOrigin').value) || portsCatalog[0];
+            const destPort = portsCatalog.find(p => p.code === document.getElementById('sfDest').value) || portsCatalog[2];
+            const [carName, carCode] = document.getElementById('sfCarrier').value.split('|');
+            const cargo = document.getElementById('sfCargo').value.trim() || 'General Cargo';
+            const weight = parseFloat(document.getElementById('sfWeight').value) || 1000;
+            const status = document.getElementById('sfStatus').value;
+            const delayHours = parseFloat(document.getElementById('sfDelay').value) || 0;
+            const payMethod = document.getElementById('sfPayMethod').value;
+            const cost = parseInt(document.getElementById('sfCost').value, 10) || 15000000;
+            const payStatus = document.getElementById('sfPayStatus').value;
+
+            const threshold = scenarios[currentScenario].threshold;
+            let delaySev = 'NONE';
+            if (delayHours > 0) {
+                if (delayHours > 24) delaySev = 'HIGH';
+                else if (delayHours > threshold) delaySev = 'MEDIUM';
+                else delaySev = 'LOW';
+            }
+
+            if (editId) {
+                const s = shipments.find(item => item.id === parseInt(editId, 10));
+                if (s) {
+                    s.shipment_number = num;
+                    s.customer_id = parseInt(custIdStr, 10);
+                    s.customer_name = custName;
+                    s.origin_name = origPort.name;
+                    s.origin_city = origPort.city;
+                    s.origin_lat = origPort.lat;
+                    s.origin_lng = origPort.lng;
+                    s.dest_name = destPort.name;
+                    s.dest_city = destPort.city;
+                    s.dest_country = destPort.country;
+                    s.dest_lat = destPort.lat;
+                    s.dest_lng = destPort.lng;
+                    s.carrier_name = carName;
+                    s.carrier_code = carCode;
+                    s.cargo_type = cargo;
+                    s.weight_kg = weight;
+                    s.current_status = status;
+                    s.is_delayed = delayHours > 0;
+                    s.delay_hours = delayHours;
+                    s.delay_severity = delaySev;
+                    s.payment_method = payMethod;
+                    s.shipping_cost = cost;
+                    s.payment_status = payStatus;
+                }
+            } else {
+                const newId = Date.now();
+                shipments.unshift({
+                    id: newId,
+                    shipment_number: num,
+                    customer_id: parseInt(custIdStr, 10),
+                    customer_name: custName,
+                    carrier_name: carName,
+                    carrier_code: carCode,
+                    origin_name: origPort.name,
+                    origin_city: origPort.city,
+                    origin_lat: origPort.lat,
+                    origin_lng: origPort.lng,
+                    dest_name: destPort.name,
+                    dest_city: destPort.city,
+                    dest_country: destPort.country,
+                    dest_lat: destPort.lat,
+                    dest_lng: destPort.lng,
+                    cargo_type: cargo,
+                    weight_kg: weight,
+                    current_status: status,
+                    is_delayed: delayHours > 0,
+                    delay_hours: delayHours,
+                    delay_severity: delaySev,
+                    expected_arrival: '2026-12-28 12:00',
+                    estimated_arrival: '2026-12-28 12:00',
+                    payment_method: payMethod,
+                    shipping_cost: cost,
+                    payment_status: payStatus,
+                    events: [
+                        {
+                            id: newId + 1,
+                            status: status,
+                            type: 'BOOKING_CREATED',
+                            name: origPort.name,
+                            lat: origPort.lat,
+                            lng: origPort.lng,
+                            time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                            notes: `Consignment booked via CargoTrace (${paymentMethodLabels[payMethod]}).`,
+                            is_exception: false
+                        }
+                    ]
+                });
+                selectedShipmentId = newId;
+            }
+
+            closeModal('shipmentFormModal');
+            saveAppState();
+            refreshAllViews();
+        }
+
+        // ==========================================
+        // PAYMENT & BILLING MODAL HANDLERS
+        // ==========================================
+        function openPaymentModal(id) {
+            const s = shipments.find(item => item.id === id);
+            if (!s) return;
+
+            document.getElementById('pmShipmentId').value = s.id;
+            document.getElementById('pmInvoiceLabel').textContent = `INV-${s.shipment_number} • ${s.customer_name}`;
+            document.getElementById('pmAmountDisplay').textContent = formatRupiah(s.shipping_cost || 25000000);
+            document.getElementById('pmRouteLabel').innerHTML = `${s.origin_city} &rarr; ${s.dest_city} (${(s.weight_kg || 0).toLocaleString()} kg)`;
+
+            const pStatus = s.payment_status || 'UNPAID';
+            const badge = document.getElementById('pmCurrentStatusBadge');
+            badge.textContent = pStatus;
+            badge.className = `px-3 py-1 rounded-full text-[10px] font-bold border ${pStatus === 'PAID' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border-amber-400/30'}`;
+
+            const adminRow = document.getElementById('pmAdminEditRow');
+            if (currentRole === 'customer') {
+                adminRow.classList.add('hidden');
+            } else {
+                adminRow.classList.remove('hidden');
+                document.getElementById('pmEditCost').value = s.shipping_cost || 25000000;
+                document.getElementById('pmEditStatus').value = pStatus;
+            }
+
+            selectPaymentMethodInModal(s.payment_method || 'VA_BCA');
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function selectPaymentMethodInModal(method) {
+            activePaymentMethodSelected = method;
+            document.querySelectorAll('.pm-opt').forEach(btn => {
+                if (btn.dataset.method === method) {
+                    btn.className = 'pm-opt p-2.5 rounded-xl border-2 border-sky-600 bg-sky-50/70 text-left transition flex items-center gap-2';
+                } else {
+                    btn.className = 'pm-opt p-2.5 rounded-xl border-2 border-slate-200 text-left hover:border-sky-400 transition flex items-center gap-2';
+                }
+            });
+
+            const s = shipments.find(item => item.id === parseInt(document.getElementById('pmShipmentId').value, 10));
+            const invCode = s ? s.id * 1024 + 880100 : 88019999;
+            const box = document.getElementById('pmInstructionBox');
+
+            if (method === 'VA_BCA' || method === 'VA_MANDIRI') {
+                const bank = method === 'VA_BCA' ? 'BCA Virtual Account' : 'Mandiri Virtual Account';
+                const vaNum = method === 'VA_BCA' ? `3901 ${invCode}` : `89508 ${invCode}`;
+                box.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-building-columns text-blue-600 mr-1"></i> ${bank}</div>
+                    <div class="text-[11px] text-slate-600">Nomor Rekening Virtual Account:</div>
+                    <div class="mt-1.5 flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-sky-200 font-mono font-black text-sm text-slate-900">
+                        <span>${vaNum}</span>
+                        <span class="text-[10px] font-sans text-sky-600 font-bold">Auto-Verify</span>
+                    </div>
+                `;
+            } else if (method === 'QRIS') {
+                box.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 bg-white p-1.5 rounded-lg border border-slate-300 shrink-0 flex items-center justify-center">
+                            <i class="fa-solid fa-qrcode text-4xl text-slate-900"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800">Scan QRIS CargoTrace</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">Mendukung GoPay, OVO, DANA, ShopeePay, dan seluruh aplikasi Mobile Banking Indonesia.</div>
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'CREDIT_CARD') {
+                box.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1"><i class="fa-regular fa-credit-card text-sky-600 mr-1"></i> Kartu Kredit Korporat (Visa / Mastercard)</div>
+                    <div class="text-[11px] text-slate-600">Transaksi dijamin enkripsi 3D-Secure untuk pembayaran logistik instan tanpa biaya tambahan.</div>
+                `;
+            } else if (method === 'LETTER_OF_CREDIT') {
+                box.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-file-contract text-amber-700 mr-1"></i> Letter of Credit (L/C Ekspor-Impor)</div>
+                    <div class="text-[11px] text-slate-600">Pembayaran dijamin bank penerbit setelah dokumen Bill of Lading (B/L) terverifikasi oleh pelabuhan tujuan.</div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-hand-holding-dollar text-emerald-600 mr-1"></i> Cash on Delivery (COD Pelabuhan Tujuan)</div>
+                    <div class="text-[11px] text-slate-600">Pembayaran dilakukan di terminal pelabuhan bongkar (${s ? s.dest_name : 'Port of Discharge'}) sebelum serah terima kontainer.</div>
+                `;
+            }
+        }
+
+        function savePaymentChanges(markPaid) {
+            const id = parseInt(document.getElementById('pmShipmentId').value, 10);
+            const s = shipments.find(item => item.id === id);
+            if (!s) return;
+
+            s.payment_method = activePaymentMethodSelected;
+            if (currentRole !== 'customer') {
+                s.shipping_cost = parseInt(document.getElementById('pmEditCost').value, 10) || s.shipping_cost;
+                s.payment_status = markPaid ? 'PAID' : document.getElementById('pmEditStatus').value;
+            } else {
+                s.payment_status = markPaid ? 'PAID' : 'PENDING';
+            }
+
+            closeModal('paymentModal');
+            saveAppState();
+            refreshAllViews();
+        }
+
+        // ==========================================
+        // CHECKPOINT ADD / EDIT / DELETE HANDLERS
+        // ==========================================
+        function openAddEventModal() {
+            document.getElementById('modalEventEditId').value = '';
+            document.getElementById('eventModalTitle').textContent = 'Add Tracking Checkpoint';
+            document.getElementById('modalEventLocation').value = 'Suez Canal South Terminal';
+            document.getElementById('modalEventType').value = 'WAYPOINT_LOG';
+            document.getElementById('modalEventLat').value = '29.9737';
+            document.getElementById('modalEventLng').value = '32.5599';
+            document.getElementById('modalEventNotes').value = 'Convoy passage cleared.';
+            document.getElementById('demoEventModal').classList.remove('hidden');
+        }
+
+        function openEditEventModal(evId) {
+            const s = shipments.find(item => item.id === selectedShipmentId);
+            if (!s || !s.events) return;
+            const ev = s.events.find(e => e.id === evId);
+            if (!ev) return;
+
+            document.getElementById('modalEventEditId').value = ev.id;
+            document.getElementById('eventModalTitle').textContent = 'Edit Tracking Checkpoint';
+            document.getElementById('modalEventLocation').value = ev.name;
+            document.getElementById('modalEventType').value = ev.type || 'WAYPOINT_LOG';
+            document.getElementById('modalEventLat').value = ev.lat;
+            document.getElementById('modalEventLng').value = ev.lng;
+            document.getElementById('modalEventNotes').value = ev.notes;
+            document.getElementById('demoEventModal').classList.remove('hidden');
+        }
+
+        function deleteEvent(evId) {
+            const s = shipments.find(item => item.id === selectedShipmentId);
+            if (!s) return;
+            if (confirm('Hapus checkpoint ini dari timeline & peta?')) {
+                s.events = s.events.filter(e => e.id !== evId);
+                saveAppState();
+                renderMapForShipment();
+            }
+        }
 
         function saveDemoEvent() {
             const s = shipments.find(item => item.id === selectedShipmentId);
             if (!s) return;
 
+            const editId = document.getElementById('modalEventEditId').value;
             const loc = document.getElementById('modalEventLocation').value;
+            const type = document.getElementById('modalEventType').value;
             const lat = parseFloat(document.getElementById('modalEventLat').value);
             const lng = parseFloat(document.getElementById('modalEventLng').value);
             const notes = document.getElementById('modalEventNotes').value;
 
-            s.events.push({
-                id: Date.now(),
-                status: s.current_status,
-                type: 'WAYPOINT_LOG',
-                name: loc,
-                lat: lat,
-                lng: lng,
-                time: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                notes: notes,
-                is_exception: false
-            });
+            if (editId) {
+                const ev = s.events.find(e => e.id === parseInt(editId, 10));
+                if (ev) {
+                    ev.name = loc;
+                    ev.type = type;
+                    ev.lat = lat;
+                    ev.lng = lng;
+                    ev.notes = notes;
+                }
+            } else {
+                s.events.push({
+                    id: Date.now(),
+                    status: s.current_status,
+                    type: type,
+                    name: loc,
+                    lat: lat,
+                    lng: lng,
+                    time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                    notes: notes,
+                    is_exception: false
+                });
+            }
 
             closeModal('demoEventModal');
+            saveAppState();
             renderMapForShipment();
         }
 
+        // ==========================================
+        // EXCEPTION REPORT & EDIT HANDLERS
+        // ==========================================
+        function populateExShipmentOptions(targetId) {
+            const sel = document.getElementById('modalExShipmentId');
+            if (!sel) return;
+            sel.innerHTML = '';
+            shipments.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.shipment_number} (${s.origin_city} -> ${s.dest_city})`;
+                if (s.id === targetId) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function openReportExceptionModal() {
+            document.getElementById('modalExEditId').value = '';
+            document.getElementById('exModalTitle').textContent = 'Flag Shipment Incident';
+            populateExShipmentOptions(selectedShipmentId);
+            document.getElementById('modalExType').value = 'CUSTOMS_HOLD';
+            document.getElementById('modalExSeverity').value = 'MEDIUM';
+            document.getElementById('modalExStatus').value = 'OPEN';
+            document.getElementById('modalExDesc').value = '';
+            document.getElementById('demoExceptionModal').classList.remove('hidden');
+        }
+
+        function openEditExceptionModal(id) {
+            const ex = exceptions.find(e => e.id === id);
+            if (!ex) return;
+            document.getElementById('modalExEditId').value = ex.id;
+            document.getElementById('exModalTitle').textContent = `Edit Incident #${ex.shipment_number}`;
+            populateExShipmentOptions(ex.shipment_id);
+            document.getElementById('modalExType').value = ex.type;
+            document.getElementById('modalExSeverity').value = ex.severity;
+            document.getElementById('modalExStatus').value = ex.status;
+            document.getElementById('modalExDesc').value = ex.description;
+            document.getElementById('demoExceptionModal').classList.remove('hidden');
+        }
+
         function saveDemoException() {
+            const editId = document.getElementById('modalExEditId').value;
+            const shipId = parseInt(document.getElementById('modalExShipmentId').value, 10);
+            const s = shipments.find(item => item.id === shipId) || shipments[0];
             const type = document.getElementById('modalExType').value;
             const sev = document.getElementById('modalExSeverity').value;
+            const status = document.getElementById('modalExStatus').value;
             const desc = document.getElementById('modalExDesc').value;
 
-            exceptions.unshift({
-                id: Date.now(),
-                shipment_id: selectedShipmentId,
-                shipment_number: shipments.find(s => s.id === selectedShipmentId).shipment_number,
-                type: type,
-                severity: sev,
-                status: 'OPEN',
-                description: desc,
-                detected_at: new Date().toISOString().slice(0, 16).replace('T', ' '),
-                resolution_notes: null
-            });
+            if (editId) {
+                const ex = exceptions.find(e => e.id === parseInt(editId, 10));
+                if (ex) {
+                    ex.shipment_id = s.id;
+                    ex.shipment_number = s.shipment_number;
+                    ex.type = type;
+                    ex.severity = sev;
+                    ex.status = status;
+                    ex.description = desc;
+                }
+            } else {
+                exceptions.unshift({
+                    id: Date.now(),
+                    shipment_id: s.id,
+                    shipment_number: s.shipment_number,
+                    type: type,
+                    severity: sev,
+                    status: status,
+                    description: desc,
+                    detected_at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                    resolution_notes: null
+                });
+            }
 
             closeModal('demoExceptionModal');
+            saveAppState();
             renderExceptions();
             switchTab('exceptions');
         }

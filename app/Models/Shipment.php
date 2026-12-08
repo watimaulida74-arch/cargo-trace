@@ -28,6 +28,9 @@ class Shipment extends Model
         'delay_severity',
         'current_location_id',
         'special_instructions',
+        'payment_method',
+        'shipping_cost',
+        'payment_status',
     ];
 
     protected $casts = [
@@ -38,6 +41,7 @@ class Shipment extends Model
         'delay_hours' => 'float',
         'total_weight_kg' => 'float',
         'total_volume_cbm' => 'float',
+        'shipping_cost' => 'float',
     ];
 
     public function customer()
