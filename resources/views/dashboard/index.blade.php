@@ -5,26 +5,32 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Top Section: Header & Active Scenario Badge -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-        <div>
-            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Shipment Visibility &amp; Operations Center</h1>
-            <p class="text-xs text-slate-500 mt-1">Real-time status overview, deterministic delay monitoring, and exception resolution metrics</p>
-        </div>
+    <!-- Top Section: Maritime Fleet Hero Banner -->
+    <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-lg border border-slate-800">
+        <img src="{{ asset('images/cargo-ship-hero.jpg') }}" alt="Global Maritime Cargo Vessel"
+             class="absolute inset-0 w-full h-full object-cover object-center opacity-50">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-sky-950/55"></div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-            <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs flex items-center gap-2 shadow-sm">
-                <i class="fa-solid fa-sliders text-sky-400"></i>
-                <span>Active Scenario: <strong class="text-sky-300">{{ $thresholds['scenario'] }}</strong></span>
-                <span class="text-slate-400">|</span>
-                <span class="text-slate-300">Threshold: <strong class="text-amber-300">{{ $thresholds['group_threshold'] }}h</strong></span>
+        <div class="relative z-10 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-white tracking-tight">Shipment Visibility &amp; Operations Center</h1>
+                <p class="text-xs text-slate-300 mt-1.5 max-w-2xl">Real-time maritime tracking overview, deterministic delay monitoring, and exception resolution metrics</p>
             </div>
 
-            @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
-            <a href="{{ route('shipments.create') }}" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-plus"></i> New Shipment
-            </a>
-            @endif
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur border border-white/15 text-white text-xs flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-sliders text-sky-400"></i>
+                    <span>Active Scenario: <strong class="text-sky-300">{{ $thresholds['scenario'] }}</strong></span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-slate-300">Threshold: <strong class="text-amber-300">{{ $thresholds['group_threshold'] }}h</strong></span>
+                </div>
+
+                @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
+                <a href="{{ route('shipments.create') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-sky-600/30">
+                    <i class="fa-solid fa-plus"></i> New Shipment
+                </a>
+                @endif
+            </div>
         </div>
     </div>
 

@@ -170,113 +170,160 @@
     <!-- ========================================== -->
     <!-- 1. LOGIN SCREEN (SHOWN FIRST ON OPEN)     -->
     <!-- ========================================== -->
-    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col items-center justify-center p-4">
-        
-        <!-- Header Brand -->
-        <div class="text-center mb-6">
-            <div class="w-16 h-16 rounded-2xl bg-sky-600 flex items-center justify-center text-white text-2xl mx-auto mb-3 shadow-lg shadow-sky-600/30">
-                <i class="fa-solid fa-ship"></i>
-            </div>
-            <h1 class="text-3xl font-black text-white tracking-tight flex items-center justify-center gap-2">
-                CargoTrace
-            </h1>
-            <p class="text-xs text-slate-400 font-mono tracking-wider mt-1">GLOBAL SHIPMENT VISIBILITY &amp; TRACKING PLATFORM</p>
-        </div>
+    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col items-center justify-center p-4 lg:p-8 relative overflow-hidden">
+        <!-- Decorative Background Glow -->
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-sky-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
-        <!-- Login Card -->
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-6 md:p-8 max-w-lg w-full space-y-6">
-            
-            <div>
-                <h2 class="text-lg font-black text-slate-900 tracking-tight">Pilih Akun Demo untuk Masuk</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Sesuai brief Slide 5, sistem menerapkan Role-Based Access Control (RBAC). Klik salah satu akun demo di bawah untuk langsung mencoba:</p>
-            </div>
+        <!-- Split Showcase Login Container -->
+        <div class="relative z-10 bg-white rounded-3xl shadow-2xl border border-slate-200/20 overflow-hidden max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12">
 
-            <!-- 1-Click Demo Accounts Cards (Slide 5) -->
-            <div class="space-y-2.5">
-                <!-- Admin Card -->
-                <button type="button" onclick="loginAsDemo('admin')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50/50 transition flex items-center justify-between group">
+            <!-- Left Maritime Ship Visual Showcase -->
+            <div class="lg:col-span-6 relative min-h-[340px] lg:min-h-full bg-slate-900 text-white flex flex-col justify-between p-6 md:p-8 overflow-hidden">
+                <img src="public/images/cargo-ship-hero.jpg" alt="CargoTrace Container Ship"
+                     class="absolute inset-0 w-full h-full object-cover object-center opacity-85">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/75 to-slate-950/60"></div>
+
+                <!-- Top Brand Header -->
+                <div class="relative z-10 flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-base group-hover:bg-rose-600 group-hover:text-white transition">
-                            <i class="fa-solid fa-shield-halved"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-sky-600/90 backdrop-blur flex items-center justify-center text-white text-xl shadow-lg shadow-sky-600/40 border border-sky-400/30">
+                            <i class="fa-solid fa-ship"></i>
                         </div>
                         <div>
-                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
-                                Chief Operations Admin
-                                <span class="px-2 py-0.5 rounded text-[10px] bg-rose-100 text-rose-800 font-bold uppercase">ADMIN</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">admin@cargotrace.com</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Akses penuh: kelola carrier, audit log, dan soft-delete</div>
+                            <h1 class="text-2xl font-black tracking-tight text-white">CargoTrace</h1>
+                            <p class="text-[10px] text-sky-300 font-mono tracking-wider uppercase">Global Shipment Visibility</p>
                         </div>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-rose-600 group-hover:translate-x-1 transition text-xs"></i>
-                </button>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Maritime GIS
+                    </span>
+                </div>
 
-                <!-- Operator Card -->
-                <button type="button" onclick="loginAsDemo('operator')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 transition flex items-center justify-between group">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base group-hover:bg-amber-600 group-hover:text-white transition">
-                            <i class="fa-solid fa-headset"></i>
-                        </div>
-                        <div>
-                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
-                                Budi Santoso (Logistics Dispatcher)
-                                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-bold uppercase">OPERATOR</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">operator@cargotrace.com</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Buat shipment, tambah checkpoint tracking &amp; kelola exception</div>
-                        </div>
+                <!-- Bottom Purpose & Feature Highlights -->
+                <div class="relative z-10 space-y-4 mt-8">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-black leading-snug tracking-tight text-white">
+                            Pantau Kapal &amp; Kontainer Lintas Samudra Secara Real-Time
+                        </h2>
+                        <p class="text-xs text-slate-200/90 mt-2 leading-relaxed">
+                            Platform manajemen rantai pasok untuk melacak posisi kapal kargo antarbenua, menghitung keterlambatan jadwal (ETA) secara akurat, dan mengelola kendala pengiriman dalam satu sistem terpadu.
+                        </p>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition text-xs"></i>
-                </button>
 
-                <!-- Customer Card -->
-                <button type="button" onclick="loginAsDemo('customer')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between group">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base group-hover:bg-emerald-600 group-hover:text-white transition">
-                            <i class="fa-solid fa-building"></i>
+                    <div class="grid grid-cols-3 gap-2 pt-2">
+                        <div class="p-2.5 rounded-xl bg-slate-950/60 backdrop-blur-md border border-white/10">
+                            <div class="text-sky-400 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-earth-americas"></i> Esri GIS</div>
+                            <div class="text-[10px] text-slate-300 mt-0.5">Peta Laut &amp; Satelit</div>
                         </div>
-                        <div>
-                            <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
-                                PT Nusantara Tech Logistics
-                                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold uppercase">CUSTOMER</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500">customer1@cargotrace.com</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Hanya melihat shipment miliknya, peta rute, dan ETA timeline</div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/60 backdrop-blur-md border border-white/10">
+                            <div class="text-amber-400 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-clock"></i> Auto ETA</div>
+                            <div class="text-[10px] text-slate-300 mt-0.5">Deteksi Delay</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/60 backdrop-blur-md border border-white/10">
+                            <div class="text-emerald-400 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-shield-halved"></i> RBAC</div>
+                            <div class="text-[10px] text-slate-300 mt-0.5">3 Peran Aman</div>
                         </div>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition text-xs"></i>
-                </button>
+                </div>
             </div>
 
-            <!-- Divider -->
-            <div class="relative flex py-1 items-center">
-                <div class="flex-grow border-t border-slate-200"></div>
-                <span class="flex-shrink mx-3 text-slate-400 text-[10px] uppercase font-bold tracking-wider">Atau Masuk Manual</span>
-                <div class="flex-grow border-t border-slate-200"></div>
-            </div>
-
-            <!-- Manual Form -->
-            <form id="manualLoginForm" onsubmit="handleManualLogin(event)" class="space-y-3 text-xs">
+            <!-- Right Login Form & Demo Cards -->
+            <div class="lg:col-span-6 p-6 md:p-8 flex flex-col justify-center space-y-5 bg-white">
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Email Address</label>
-                    <input type="email" id="loginEmail" required value="admin@cargotrace.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Password</label>
-                    <input type="password" id="loginPassword" required value="password123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
+                    <h2 class="text-lg font-black text-slate-900 tracking-tight">Pilih Akun Demo untuk Masuk</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Klik salah satu akun di bawah ini untuk mencoba hak akses Admin, Operator, atau Customer:</p>
                 </div>
 
-                <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]">
-                    Email atau password salah! Gunakan password: <strong>password123</strong>
+                <!-- 1-Click Demo Accounts Cards -->
+                <div class="space-y-2.5">
+                    <!-- Admin Card -->
+                    <button type="button" onclick="loginAsDemo('admin')" class="w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50/50 transition flex items-center justify-between group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-base group-hover:bg-rose-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                    Chief Operations Admin
+                                    <span class="px-2 py-0.5 rounded text-[10px] bg-rose-100 text-rose-800 font-bold uppercase">ADMIN</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500">admin@cargotrace.com</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Akses penuh: kelola carrier, audit log, dan soft-delete</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-rose-600 group-hover:translate-x-1 transition text-xs"></i>
+                    </button>
+
+                    <!-- Operator Card -->
+                    <button type="button" onclick="loginAsDemo('operator')" class="w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 transition flex items-center justify-between group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base group-hover:bg-amber-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                    Budi Santoso (Logistics Dispatcher)
+                                    <span class="px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-bold uppercase">OPERATOR</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500">operator@cargotrace.com</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Buat shipment, tambah checkpoint tracking &amp; kelola exception</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition text-xs"></i>
+                    </button>
+
+                    <!-- Customer Card -->
+                    <button type="button" onclick="loginAsDemo('customer')" class="w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base group-hover:bg-emerald-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                    PT Nusantara Tech Logistics
+                                    <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold uppercase">CUSTOMER</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500">customer1@cargotrace.com</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Hanya melihat shipment miliknya, peta rute, dan ETA timeline</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition text-xs"></i>
+                    </button>
                 </div>
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform
-                </button>
-            </form>
+                <!-- Divider -->
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-slate-400 text-[10px] uppercase font-bold tracking-wider">Atau Masuk Manual</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
 
-            <div class="text-center text-[10px] text-slate-400">
-                Enterprise Logistics Engine &bull; Deterministic ETA &bull; Geospatial Waypoints &bull; Real-time Weather
+                <!-- Manual Form -->
+                <form id="manualLoginForm" onsubmit="handleManualLogin(event)" class="space-y-2.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Email Address</label>
+                            <input type="email" id="loginEmail" required value="admin@cargotrace.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1 text-[10px]">Password</label>
+                            <input type="password" id="loginPassword" required value="password123" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]">
+                        Email atau password salah! Gunakan password: <strong>password123</strong>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform
+                    </button>
+                </form>
+
+                <div class="text-center text-[10px] text-slate-400">
+                    Enterprise Logistics Engine &bull; Deterministic ETA &bull; Geospatial Waypoints &bull; Real-time Weather
+                </div>
             </div>
         </div>
     </div>
@@ -394,9 +441,40 @@
             <!-- TAB 1: DASHBOARD VIEW -->
             <!-- ========================================== -->
             <div id="view-dashboard" class="space-y-6">
+                <!-- Maritime Fleet Hero Banner with Ship Visual -->
+                <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-lg border border-slate-800">
+                    <img src="public/images/cargo-ship-hero.jpg" alt="Global Maritime Cargo Vessel"
+                         class="absolute inset-0 w-full h-full object-cover object-center opacity-50">
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-sky-950/55"></div>
+
+                    <div class="relative z-10 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div class="max-w-2xl space-y-2.5">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[11px] font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                CargoTrace Operations Center
+                            </div>
+                            <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
+                                Global Maritime Shipment Visibility &amp; ETA Control
+                            </h1>
+                            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                                Pantau pergerakan armada kapal kontainer lintas benua, evaluasi deviasi jadwal pengiriman (ETA) secara matematis, dan kelola insiden pelabuhan secara real-time dalam satu dashboard terpadu.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 shrink-0">
+                            <button type="button" onclick="switchTab('map-view')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-lg shadow-sky-600/30 transition flex items-center gap-2">
+                                <i class="fa-solid fa-map-location-dot"></i> Buka Live Map Kapal
+                            </button>
+                            <button type="button" onclick="switchTab('shipments')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 text-white text-xs font-bold transition flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-stacked"></i> Daftar Shipments
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 5 KPI Cards (Slide 10) -->
                 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-sky-600 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
                         <div class="flex items-center justify-between text-slate-400 mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider">Total Shipments</span>
                             <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
@@ -409,7 +487,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
                         <div class="flex items-center justify-between text-slate-400 mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider">In Transit</span>
                             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
@@ -420,7 +498,7 @@
                         <div class="text-[11px] text-slate-400 mt-1">Active transit legs</div>
                     </div>
 
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
                         <div class="flex items-center justify-between text-slate-400 mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider">Delivered</span>
                             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
@@ -431,7 +509,7 @@
                         <div class="text-[11px] text-slate-400 mt-1">Terminal arrival</div>
                     </div>
 
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-rose-500 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
                         <div class="flex items-center justify-between text-slate-400 mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider">Delayed</span>
                             <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
@@ -444,7 +522,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
                         <div class="flex items-center justify-between text-slate-400 mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider">Open Exceptions</span>
                             <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
@@ -1599,10 +1677,23 @@
                 }
             }
 
-            // Update Specs widget
+            // Update Specs widget with vessel visual card
             const specs = document.getElementById('mapShipmentSpecs');
             if (specs) {
                 specs.innerHTML = `
+                    <div class="relative rounded-xl overflow-hidden mb-3 h-28 bg-slate-900">
+                        <img src="public/images/cargo-ship-hero.jpg" alt="Vessel ${s.carrier_name}" class="w-full h-full object-cover opacity-80">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent"></div>
+                        <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-white">
+                            <div>
+                                <div class="text-[10px] font-mono text-sky-300 uppercase">Active Carrier Vessel</div>
+                                <div class="font-bold text-xs">${s.carrier_name}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/30 border border-sky-400/40 text-sky-100">
+                                ${s.shipment_number}
+                            </span>
+                        </div>
+                    </div>
                     <div class="font-bold text-slate-800 text-sm mb-2">${s.shipment_number} - Details</div>
                     <div class="flex justify-between py-1 border-b border-slate-100">
                         <span class="text-slate-500">Commodity</span>

@@ -3,14 +3,39 @@
 @section('title', 'Sign In - CargoTrace')
 
 @section('content')
-<div class="max-w-md mx-auto my-12 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-8">
-    <div class="text-center mb-8">
-        <div class="w-14 h-14 bg-sky-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
-            <i class="fa-solid fa-ship text-2xl"></i>
+<div class="max-w-5xl mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Maritime Ship Visual Showcase -->
+    <div class="lg:col-span-6 relative min-h-[300px] bg-slate-900 text-white flex flex-col justify-between p-8 overflow-hidden">
+        <img src="{{ asset('images/cargo-ship-hero.jpg') }}" alt="CargoTrace Container Ship"
+             class="absolute inset-0 w-full h-full object-cover object-center opacity-85">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/75 to-slate-950/60"></div>
+
+        <div class="relative z-10 flex items-center gap-3">
+            <div class="w-11 h-11 bg-sky-600/90 text-white rounded-2xl flex items-center justify-center shadow-lg border border-sky-400/30">
+                <i class="fa-solid fa-ship text-xl"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black tracking-tight">CargoTrace</div>
+                <div class="text-[10px] font-mono text-sky-300 uppercase tracking-wider">Global Shipment Visibility</div>
+            </div>
         </div>
-        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Sign In to CargoTrace</h1>
-        <p class="text-xs text-slate-500 mt-1">Access global shipment visibility and operational tracking</p>
+
+        <div class="relative z-10 space-y-3 mt-8">
+            <h2 class="text-2xl font-black leading-snug">
+                Pantau Pengiriman Kapal &amp; Kontainer Lintas Samudra
+            </h2>
+            <p class="text-xs text-slate-200 leading-relaxed">
+                Platform pelacakan pengiriman internasional untuk memantau rute kapal pada peta GIS, menghitung estimasi waktu kedatangan (ETA), dan mengelola kendala pengiriman.
+            </p>
+        </div>
     </div>
+
+    <!-- Right Sign In Form -->
+    <div class="lg:col-span-6 p-8 flex flex-col justify-center">
+        <div class="mb-6">
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Sign In to CargoTrace</h1>
+            <p class="text-xs text-slate-500 mt-1">Access global shipment visibility and operational tracking</p>
+        </div>
 
     <!-- Quick Role Fill Demo Buttons -->
     <div class="mb-6 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
@@ -52,10 +77,11 @@
             <a href="{{ route('register') }}" class="text-sky-600 hover:underline font-semibold">Need an account?</a>
         </div>
 
-        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i> Sign In
         </button>
     </form>
+    </div>
 </div>
 
 <script>
