@@ -3,7 +3,7 @@
 [![Laravel Version](https://img.shields.io/badge/Laravel-10.x%20%2F%2011.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue.svg)](https://php.net)
 [![REST API](https://img.shields.io/badge/REST%20API-Sanctum%20Authenticated-green.svg)](https://laravel.com/docs/sanctum)
-[![Map Engine](https://img.shields.io/badge/Maps-Leaflet.js%20%2B%20OpenStreetMap-brightgreen.svg)](https://leafletjs.com)
+[![Map Engine](https://img.shields.io/badge/Maps-Leaflet.js%20%2B%20Esri%20ArcGIS-brightgreen.svg)](https://leafletjs.com)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
 > **Web Programming 2 • UAS Final Project Portfolio**  
@@ -19,8 +19,12 @@ Global supply chains suffer from fragmented communication between ocean freight 
 3. *What physical disruptions (customs hold, weather storm, port congestion) triggered the delay, and what is the resolution action?*
 
 **CargoTrace** solves this visibility deficit by providing an end-to-end multi-tenant logistics visibility platform. It features:
-- **Strict Lifecycle State Machine:** Finite status transition rules (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`).
-- **Non-Destructive Historical Timeline:** Waypoint tracking checkpoints plotted on an interactive Leaflet.js / OpenStreetMap canvas.
+- **Maritime Visual Hero & Purpose Overview:** Login & Dashboard showcase the container ship hero (`public/images/cargo-ship-hero.jpg`) and platform workflow summary.
+- **Strict Lifecycle State Machine:** Finite status transition rules (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED` / `CANCELLED`).
+- **Interactive CRUD & Demo Persistence:** Add, edit, and delete shipments, tracking checkpoints, and exceptions directly from the UI (backed by `localStorage` in standalone mode and SQLite/MySQL in Laravel).
+- **Customer Cargo & Destination Booking:** Customers can add cargo items, choose preset or custom destinations (`POST /customer/shipments`), and pick a payment method while remaining isolated from other tenants.
+- **Payments & Billing Hub:** Supports 6 payment methods (`VA_BCA`, `VA_MANDIRI`, `QRIS`, `CREDIT_CARD`, `LETTER_OF_CREDIT`, `COD_PORT`) with `UNPAID` / `PENDING` / `PAID` status tracking.
+- **Non-Destructive Historical Timeline:** Waypoint tracking checkpoints plotted on a multi-layer Leaflet.js + Esri ArcGIS map (`Street GIS`, `Ocean Chart`, `Satellite`).
 - **Deterministic ETA & Delay Engine:** Mathematical schedule variance calculation with configurable group scenario thresholds.
 - **Exception Lifecycle Management:** Incident tracking (`OPEN` &rarr; `INVESTIGATING` &rarr; `RESOLVED`).
 - **Complete REST API Suite:** Token-authenticated JSON endpoints adhering to standard HTTP semantics.
@@ -35,8 +39,8 @@ Global supply chains suffer from fragmented communication between ocean freight 
 | **Backend Framework** | Laravel 10 / 11 (PHP 8.2+) | Service-oriented MVC architecture |
 | **Database** | SQLite (Plug-and-play) / MySQL 8+ | Relational schema with migrations and foreign keys |
 | **Authentication** | Laravel Session & Laravel Sanctum | Web session auth and Bearer API tokens |
-| **Frontend UI** | Blade Templates & Tailwind CSS | Responsive, modern maritime logistics theme |
-| **Interactive Maps** | Leaflet.js + OpenStreetMap | Interactive waypoint plotting, popups, and route polylines |
+| **Frontend UI** | Blade Templates, Tailwind CSS & Hero Assets | Responsive maritime logistics theme (`cargo-ship-hero.jpg`) |
+| **Interactive Maps** | Leaflet.js v1.9.4 + Esri ArcGIS Online | Multi-layer GIS (`Street GIS`, `Ocean Chart`, `Satellite`), pulsing ship markers, and route polylines |
 | **Data Visualization**| Chart.js | Real-time status breakdown and carrier volume distribution |
 | **External APIs** | Open-Meteo & OpenStreetMap Nominatim | Live port weather and reverse geocoding via HTTP Client |
 | **Testing Suite** | PHPUnit Feature & Unit Tests | Automated verification of auth, lifecycle, rules, and APIs |
@@ -73,11 +77,11 @@ Eloquent Models & Relational Database (MySQL / SQLite)
 
 ## 4. User Roles & Permissions Matrix (Slide 5)
 
-| Role | Shipments | Tracking Events | Exceptions | Audit Trail | System Settings |
+| Role | Shipments & Payments | Tracking Events | Exceptions | Audit Trail | System Settings |
 |---|:---:|:---:|:---:|:---:|:---:|
-| **Administrator** | Full CRUD | Add / View | Flag & Resolve | Full Read | Full Control |
-| **Logistics Operator** | Create & Update | Add / View | Flag & Resolve | Denied | Denied |
-| **Customer** | View Own Only | View Own Only | View Relevant Only | Denied | Denied |
+| **Administrator** | Full CRUD & Billing | Add / Edit / View | Flag & Resolve | Full Read | Full Control |
+| **Logistics Operator** | Create, Edit & Billing | Add / Edit / View | Flag & Resolve | Denied | Denied |
+| **Customer** | Create Booking & View Own | View Own Only | View Relevant Only | Denied | Denied |
 
 ---
 
@@ -110,14 +114,14 @@ CargoTrace accommodates group scenarios through environment parameters:
 ### Option A: Zero-Setup Instant Interactive Demonstration
 For immediate evaluation without database installation:
 1. Double-click or open **`index.html`** in any web browser.
-2. Experience the full interactive UI: Role switcher (Admin/Operator/Customer), Leaflet.js route map, Chart.js graphs, delay rule evaluator, timeline, and REST API simulator.
+2. Experience the full interactive UI: Role switcher (Admin/Operator/Customer), container ship hero banner, interactive CRUD with `localStorage`, Customer cargo & destination booking, Payments & Billing (`VA_BCA`, `VA_MANDIRI`, `QRIS`, `CREDIT_CARD`, `LETTER_OF_CREDIT`, `COD_PORT`), Esri ArcGIS route map, Chart.js graphs, delay rule evaluator, and timeline.
 
 ### Option B: Running the Laravel Application (PHP & Composer)
 The project includes support for both **SQLite** (instant, zero-daemon) and **MySQL** (XAMPP).
 
 ```bash
 # 1. Clone repository & enter directory
-git clone https://github.com/your-username/cargotrace.git
+git clone https://github.com/watimaulida74-arch/cargo-trace.git cargotrace
 cd cargotrace
 
 # 2. Install dependencies
@@ -127,7 +131,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 
-# 4. Run database migrations with comprehensive seed data
+# 4. Run 11 database migrations with comprehensive seed data (includes payment fields)
 # Using SQLite (Default, no setup needed):
 touch database/database.sqlite
 php artisan migrate --seed
@@ -195,18 +199,18 @@ The complete Postman collection is included in the root directory: **`CargoTrace
 
 ## 9. Documentation Index
 
-- [Entity-Relationship Diagram & Data Dictionary](file:///docs/ERD.md)
-- [System Architecture & State Machine](file:///docs/ARCHITECTURE.md)
-- [Code Ownership & Defense Interview Guide](file:///docs/CODE_OWNERSHIP_INTERVIEW.md)
-- [Postman Collection](file:///CargoTrace.postman_collection.json)
+- [Entity-Relationship Diagram & Data Dictionary](docs/ERD.md)
+- [System Architecture & State Machine](docs/ARCHITECTURE.md)
+- [Code Ownership & Defense Interview Guide](docs/CODE_OWNERSHIP_INTERVIEW.md)
+- [Postman Collection](CargoTrace.postman_collection.json)
 
 ---
 
 ## 10. Engineering Attribution & Anti-Plagiarism Policy
 
 This application was engineered by the student for the **Web Programming 2 Final Project (UAS)**.
-External libraries utilized:
-- **Leaflet.js** (BSD 2-Clause License) & **OpenStreetMap** (ODbL License).
+External libraries & services utilized:
+- **Leaflet.js** (BSD 2-Clause License) & **Esri ArcGIS Online** basemap layers (`World_Street_Map`, `Ocean/World_Ocean_Base`, `World_Imagery`).
 - **Chart.js** (MIT License).
 - **Tailwind CSS** (MIT License) & **FontAwesome 6 Free** (CC BY 4.0 / SIL OFL 1.1).
 - **Open-Meteo Weather API** (Non-commercial open maritime forecast).
